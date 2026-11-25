@@ -43,21 +43,21 @@ export const About: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Hero Banner */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950/40 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl relative overflow-hidden mb-12">
+      <div className="bg-gradient-to-br from-teal-50/80 via-white to-cyan-50/80 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/40 border border-teal-100 dark:border-slate-800 rounded-3xl p-8 sm:p-12 shadow-xs dark:shadow-2xl relative overflow-hidden mb-12">
         <div className="relative z-10 max-w-3xl">
-          <div className="inline-flex items-center space-x-2 bg-teal-500/10 border border-teal-500/20 text-teal-300 px-3 py-1 rounded-full text-xs font-semibold mb-4">
-            <Award className="w-4 h-4 text-teal-400" />
+          <div className="inline-flex items-center space-x-2 bg-teal-50 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-500/20 text-teal-800 dark:text-teal-300 px-3 py-1 rounded-full text-xs font-semibold mb-4">
+            <Award className="w-4 h-4 text-teal-600 dark:text-teal-400" />
             <span>AI Impact Expo 2026 • Galgotias University</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
             SignBridge AI
           </h1>
-          <p className="text-xl text-teal-300 font-medium mt-2">
+          <p className="text-xl text-teal-700 dark:text-teal-300 font-semibold mt-2">
             Real-Time Indian Sign Language (ISL) Recognition & Translation System
           </p>
 
-          <p className="text-slate-300 text-sm sm:text-base mt-4 leading-relaxed">
+          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-4 leading-relaxed">
             SignBridge AI bridges the communication gap between the Deaf and Hard-of-Hearing community and hearing individuals. 
             By uniting client-side computer vision with server-side machine learning, the system provides real-time ISL gesture translation, 
             sentence assembly, and text-to-speech feedback with mathematical rigor and zero fake predictions.
@@ -67,30 +67,30 @@ export const About: React.FC = () => {
 
       {/* Team Section */}
       <div className="mb-12">
-        <div className="flex items-center space-x-2 text-xs font-semibold text-teal-400 uppercase tracking-wider mb-2">
+        <div className="flex items-center space-x-2 text-xs font-semibold text-teal-700 dark:text-teal-400 uppercase tracking-wider mb-2">
           <Users className="w-4 h-4" />
           <span>Project Team</span>
         </div>
-        <h2 className="text-2xl font-bold text-white tracking-tight mb-2">
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight mb-2">
           Developed by 4-Member Student Team
         </h2>
-        <p className="text-xs text-slate-400 mb-6">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
           Department of Artificial Intelligence & Machine Learning, Galgotias University
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {teamMembers.map((member, idx) => (
+          {teamMembers.map((member) => (
             <div 
               key={member.name}
-              className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg hover:border-slate-700 transition-all"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs dark:shadow-lg hover:border-slate-300 dark:hover:border-slate-700 transition-all"
             >
-              <div className={`w-12 h-12 rounded-xl bg-gradient-to-tr ${member.avatarBg} flex items-center justify-center text-slate-950 font-bold text-lg mb-4 shadow-md`}>
+              <div className={`w-12 h-12 rounded-xl bg-gradient-to-tr ${member.avatarBg} flex items-center justify-center text-slate-950 font-bold text-lg mb-4 shadow-sm`}>
                 {member.name.split(' ').map(n => n[0]).join('')}
               </div>
 
-              <h3 className="text-base font-bold text-white mb-0.5">{member.name}</h3>
-              <p className="text-xs text-teal-400 font-medium mb-3">{member.role}</p>
-              <p className="text-xs text-slate-400 leading-relaxed">{member.focus}</p>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-0.5">{member.name}</h3>
+              <p className="text-xs text-teal-700 dark:text-teal-400 font-medium mb-3">{member.role}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{member.focus}</p>
             </div>
           ))}
         </div>
@@ -98,33 +98,33 @@ export const About: React.FC = () => {
 
       {/* University & Expo Context */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs">
           <div className="flex items-center space-x-3 mb-3">
-            <div className="p-2 rounded-xl bg-teal-500/10 text-teal-400">
+            <div className="p-2 rounded-xl bg-teal-50 dark:bg-teal-500/10 text-teal-600 dark:text-teal-400">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">Galgotias University</h3>
-              <p className="text-xs text-slate-400">Department of Artificial Intelligence & Machine Learning</p>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">Galgotias University</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Department of Artificial Intelligence & Machine Learning</p>
             </div>
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             Galgotias University fosters technological innovation with societal impact. This project was conceptualized 
             under the guidance of faculty to solve accessibility challenges in India using edge computing and AI.
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs">
           <div className="flex items-center space-x-3 mb-3">
-            <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400">
+            <div className="p-2 rounded-xl bg-cyan-50 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">AI Impact Expo 2026</h3>
-              <p className="text-xs text-slate-400">Competitive Student Exhibition Category</p>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">AI Impact Expo 2026</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Competitive Student Exhibition Category</p>
             </div>
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             Presented as an enterprise-grade AI prototype competing for <strong>First Prize</strong>. Built with a genuine, testable 
             machine learning pipeline, multi-signer held-out evaluation, and zero fabricated predictions.
           </p>
@@ -132,60 +132,60 @@ export const About: React.FC = () => {
       </div>
 
       {/* Architecture & Pipeline */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 mb-12 shadow-xl">
-        <h2 className="text-xl font-bold text-white mb-4 flex items-center space-x-2">
-          <Layers className="w-5 h-5 text-teal-400" />
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 mb-12 shadow-xs dark:shadow-xl">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center space-x-2">
+          <Layers className="w-5 h-5 text-teal-600 dark:text-teal-400" />
           <span>End-to-End System Architecture</span>
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 text-xs">
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-            <div className="text-teal-400 font-mono font-bold text-sm mb-1">01. Acquisition</div>
-            <strong className="text-slate-200 block mb-1">Webcam Feed</strong>
-            <p className="text-slate-400">30–60 FPS camera frame capture via HTML5 MediaStream.</p>
+          <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="text-teal-700 dark:text-teal-400 font-mono font-bold text-sm mb-1">01. Acquisition</div>
+            <strong className="text-slate-900 dark:text-slate-200 block mb-1">Webcam Feed</strong>
+            <p className="text-slate-600 dark:text-slate-400">30–60 FPS camera frame capture via HTML5 MediaStream.</p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-            <div className="text-teal-400 font-mono font-bold text-sm mb-1">02. Vision</div>
-            <strong className="text-slate-200 block mb-1">MediaPipe Hands</strong>
-            <p className="text-slate-400">21 3D hand topological landmarks localized in real-time.</p>
+          <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="text-teal-700 dark:text-teal-400 font-mono font-bold text-sm mb-1">02. Vision</div>
+            <strong className="text-slate-900 dark:text-slate-200 block mb-1">MediaPipe Hands</strong>
+            <p className="text-slate-600 dark:text-slate-400">21 3D hand topological landmarks localized in real-time.</p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-            <div className="text-teal-400 font-mono font-bold text-sm mb-1">03. Features</div>
-            <strong className="text-slate-200 block mb-1">79-D Normalizer</strong>
-            <p className="text-slate-400">Wrist translation, palm scale, fingertip distances, and flexion angles.</p>
+          <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="text-teal-700 dark:text-teal-400 font-mono font-bold text-sm mb-1">03. Features</div>
+            <strong className="text-slate-900 dark:text-slate-200 block mb-1">79-D Normalizer</strong>
+            <p className="text-slate-600 dark:text-slate-400">Wrist translation, palm scale, fingertip distances, and flexion angles.</p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-            <div className="text-teal-400 font-mono font-bold text-sm mb-1">04. Inference</div>
-            <strong className="text-slate-200 block mb-1">Ensemble RF</strong>
-            <p className="text-slate-400">150 decision trees evaluate probabilities with temporal majority smoothing.</p>
+          <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="text-teal-700 dark:text-teal-400 font-mono font-bold text-sm mb-1">04. Inference</div>
+            <strong className="text-slate-900 dark:text-slate-200 block mb-1">Ensemble RF</strong>
+            <p className="text-slate-600 dark:text-slate-400">150 decision trees evaluate probabilities with temporal majority smoothing.</p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-            <div className="text-teal-400 font-mono font-bold text-sm mb-1">05. Output</div>
-            <strong className="text-slate-200 block mb-1">Speech & Sentences</strong>
-            <p className="text-slate-400">Dynamic sentence buffer + multi-voice Web Speech synthesis.</p>
+          <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="text-teal-700 dark:text-teal-400 font-mono font-bold text-sm mb-1">05. Output</div>
+            <strong className="text-slate-900 dark:text-slate-200 block mb-1">Speech & Sentences</strong>
+            <p className="text-slate-600 dark:text-slate-400">Dynamic sentence buffer + multi-voice Web Speech synthesis.</p>
           </div>
         </div>
       </div>
 
       {/* Technology Stack Grid */}
       <div className="mb-12">
-        <h2 className="text-xl font-bold text-white mb-4 flex items-center space-x-2">
-          <Code2 className="w-5 h-5 text-cyan-400" />
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center space-x-2">
+          <Code2 className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
           <span>Technology Stack</span>
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
           {techStack.map(cat => (
-            <div key={cat.category} className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-              <strong className="text-teal-400 block font-semibold mb-2">{cat.category}</strong>
-              <ul className="space-y-1.5 text-slate-300">
+            <div key={cat.category} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-xs">
+              <strong className="text-teal-700 dark:text-teal-400 block font-semibold mb-2">{cat.category}</strong>
+              <ul className="space-y-1.5 text-slate-700 dark:text-slate-300">
                 {cat.items.map(it => (
                   <li key={it} className="flex items-center space-x-1.5">
-                    <span className="w-1 h-1 rounded-full bg-slate-500" />
+                    <span className="w-1 h-1 rounded-full bg-slate-400 dark:bg-slate-500" />
                     <span>{it}</span>
                   </li>
                 ))}
@@ -196,30 +196,30 @@ export const About: React.FC = () => {
       </div>
 
       {/* Limitations & Future Roadmap */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-        <h2 className="text-lg font-bold text-white mb-3 flex items-center space-x-2">
-          <AlertCircle className="w-5 h-5 text-amber-400" />
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-3 flex items-center space-x-2">
+          <AlertCircle className="w-5 h-5 text-amber-500" />
           <span>Current Limitations & Research Roadmap</span>
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-300">
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-            <strong className="text-white block mb-1">Isolated Vocabulary vs Continuous Grammar</strong>
-            <p className="text-slate-400">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700 dark:text-slate-300">
+          <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+            <strong className="text-slate-900 dark:text-white block mb-1">Isolated Vocabulary vs Continuous Grammar</strong>
+            <p className="text-slate-600 dark:text-slate-400">
               Version 1.0 translates 15 isolated key signs. Full ISL grammatical sentence parsing requires recurrent temporal modeling (e.g. Transformers / Bi-LSTM on continuous video).
             </p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-            <strong className="text-white block mb-1">Two-Handed Signs & Facial Markers</strong>
-            <p className="text-slate-400">
+          <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+            <strong className="text-slate-900 dark:text-white block mb-1">Two-Handed Signs & Facial Markers</strong>
+            <p className="text-slate-600 dark:text-slate-400">
               Several ISL signs utilize both hands or facial expressions (mouth morphemes, eyebrow raises) as grammatical markers. Roadmap v2.0 will incorporate MediaPipe Holistic.
             </p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-            <strong className="text-white block mb-1">Environmental Lighting Sensitivity</strong>
-            <p className="text-slate-400">
+          <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+            <strong className="text-slate-900 dark:text-white block mb-1">Environmental Lighting Sensitivity</strong>
+            <p className="text-slate-600 dark:text-slate-400">
               Extreme backlighting or motion blur can reduce landmark tracking confidence. In such scenarios, the system safely reports "Sign not recognized" rather than guessing.
             </p>
           </div>

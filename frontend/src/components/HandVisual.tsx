@@ -58,34 +58,34 @@ export const HandVisual: React.FC<HandVisualProps> = ({
   const idPrefix = `hand-${reactId}`;
 
   return (
-    <div className={`relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800/80 ${className}`}>
+    <div className={`relative rounded-xl overflow-hidden bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm ${className}`}>
       <svg
         viewBox="0 0 320 240"
         className="w-full h-full select-none"
         preserveAspectRatio="xMidYMid meet"
       >
         <defs>
-          <linearGradient id={`${idPrefix}-bg`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0f172a" />
-            <stop offset="100%" stopColor="#04070d" />
+          <linearGradient id={`${idPrefix}-bg-light`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#f8fafc" />
           </linearGradient>
           <linearGradient id={`${idPrefix}-glow`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#2dd4bf" />
-            <stop offset="100%" stopColor="#06b6d4" />
+            <stop offset="0%" stopColor="#0d9488" />
+            <stop offset="100%" stopColor="#0891b2" />
           </linearGradient>
         </defs>
 
         {/* Card Background */}
-        <rect width="320" height="240" rx="12" fill={`url(#${idPrefix}-bg)`} />
+        <rect width="320" height="240" rx="12" fill={`url(#${idPrefix}-bg-light)`} />
 
-        {/* Subtle Ambient Radial Glow */}
-        <circle cx="160" cy="120" r="75" fill="rgba(20, 184, 166, 0.08)" />
+        {/* Ambient Radial Glow */}
+        <circle cx="160" cy="120" r="75" fill="rgba(13, 148, 136, 0.06)" />
 
         {/* Palm Contour Underlay */}
         <polygon
           points={palmPoints}
-          fill="rgba(20, 184, 166, 0.15)"
-          stroke="rgba(45, 212, 191, 0.3)"
+          fill="rgba(13, 148, 136, 0.10)"
+          stroke="rgba(13, 148, 136, 0.35)"
           strokeWidth="1.5"
           strokeLinejoin="round"
         />
@@ -113,18 +113,18 @@ export const HandVisual: React.FC<HandVisualProps> = ({
           const isTip = TIP_INDICES.has(idx);
           const r = isTip ? 6 : 4;
           const outerR = r + 2;
-          const fill = isTip ? '#38bdf8' : '#f8fafc';
+          const fill = isTip ? '#0284c7' : '#0d9488';
 
           return (
             <g key={idx}>
-              <circle cx={p[0]} cy={p[1]} r={outerR} fill="rgba(15, 23, 42, 0.85)" />
+              <circle cx={p[0]} cy={p[1]} r={outerR} fill="rgba(255, 255, 255, 0.9)" />
               <circle
                 cx={p[0]}
                 cy={p[1]}
                 r={r}
                 fill={fill}
                 stroke="#0f172a"
-                strokeWidth="1.5"
+                strokeWidth="1.2"
               />
             </g>
           );
@@ -133,7 +133,7 @@ export const HandVisual: React.FC<HandVisualProps> = ({
 
       {/* Floating Emoji Badge */}
       {showEmoji && (
-        <div className="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-slate-900/80 border border-slate-700/80 backdrop-blur-sm flex items-center justify-center text-sm shadow-md pointer-events-none">
+        <div className="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 backdrop-blur-sm flex items-center justify-center text-sm shadow-sm pointer-events-none">
           <span>{emoji}</span>
         </div>
       )}

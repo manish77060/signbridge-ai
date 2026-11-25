@@ -206,32 +206,32 @@ export const LearnISL: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center space-x-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200 dark:bg-cyan-500/20 dark:text-cyan-300 dark:border-cyan-500/30">
                 Education & Training
               </span>
-              <span className="text-xs text-slate-400 font-mono">ISLRTC Benchmark</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">ISLRTC Benchmark</span>
             </div>
-            <h1 className="text-3xl font-extrabold text-white tracking-tight mt-1">
+            <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
               Learn Indian Sign Language
             </h1>
-            <p className="text-slate-400 text-sm mt-1 max-w-2xl">
+            <p className="text-slate-600 dark:text-slate-400 text-sm mt-1 max-w-2xl">
               Explore standard ISL gestures with structured biomechanical instructions, 
               hand shapes, usage examples, and an interactive real-time camera practice mode.
             </p>
           </div>
 
-          <div className="flex items-center space-x-3 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5">
-            <Award className="w-5 h-5 text-amber-400" />
+          <div className="flex items-center space-x-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 shadow-xs">
+            <Award className="w-5 h-5 text-amber-500" />
             <div className="text-xs">
-              <span className="text-slate-400 block">Mastered Gestures</span>
-              <strong className="text-white font-mono text-sm">{masteredSigns.size} / {vocabulary.length}</strong>
+              <span className="text-slate-500 dark:text-slate-400 block">Mastered Gestures</span>
+              <strong className="text-slate-900 dark:text-white font-mono text-sm">{masteredSigns.size} / {vocabulary.length}</strong>
             </div>
           </div>
         </div>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 mb-8 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xs">
         {/* Category Pills */}
         <div className="flex items-center space-x-1 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
           {categories.map(cat => (
@@ -240,8 +240,8 @@ export const LearnISL: React.FC = () => {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                 selectedCategory === cat
-                  ? 'bg-teal-500 text-slate-950 font-semibold'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  ? 'bg-teal-500 text-slate-950 font-semibold shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               {cat}
@@ -251,13 +251,13 @@ export const LearnISL: React.FC = () => {
 
         {/* Search Input */}
         <div className="relative w-full md:w-64">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search gestures..."
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-500"
+            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-teal-500 shadow-2xs"
           />
         </div>
       </div>
@@ -277,36 +277,36 @@ export const LearnISL: React.FC = () => {
                 onClick={() => setSelectedSign(item)}
                 className={`cursor-pointer rounded-2xl p-5 border transition-all duration-200 relative ${
                   isSelected
-                    ? 'bg-slate-800/80 border-teal-500/50 shadow-lg shadow-teal-500/10'
-                    : 'bg-slate-900/80 border-slate-800 hover:border-slate-700 hover:bg-slate-850'
+                    ? 'bg-teal-50/50 dark:bg-slate-800/80 border-teal-500/50 shadow-md shadow-teal-500/10'
+                    : 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs'
                 }`}
               >
                 {isMastered && (
-                  <div className="absolute top-4 right-4 bg-amber-400/10 text-amber-300 border border-amber-400/20 px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center space-x-1">
-                    <CheckCircle className="w-3 h-3" />
+                  <div className="absolute top-4 right-4 bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/20 px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center space-x-1">
+                    <CheckCircle className="w-3 h-3 text-amber-500" />
                     <span>Mastered</span>
                   </div>
                 )}
 
-                <div className="flex items-center space-x-2 text-xs text-teal-400 font-medium mb-1">
+                <div className="flex items-center space-x-2 text-xs text-teal-700 dark:text-teal-400 font-medium mb-1">
                   <span>{item.category}</span>
                   <span>•</span>
-                  <span className="text-slate-400">{item.difficulty}</span>
+                  <span className="text-slate-500 dark:text-slate-400">{item.difficulty}</span>
                 </div>
 
-                <h3 className="text-lg font-bold text-white mb-2">{item.display_name}</h3>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">{item.display_name}</h3>
                 
                 {/* Visual Hand Gesture Illustration (Guaranteed 100% Inline Rendering) */}
                 <div className="mb-3 group-hover:border-teal-500/50 transition-all">
                   <HandVisual signName={item.sign_name} className="w-full h-36" />
                 </div>
 
-                <p className="text-xs text-slate-400 line-clamp-2 mb-4 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mb-4 leading-relaxed">
                   {item.description}
                 </p>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-800 text-xs">
-                  <span className="text-slate-400 font-mono text-[11px] truncate max-w-[150px]">
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+                  <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px] truncate max-w-[150px]">
                     {item.hand_shape}
                   </span>
                   <button
@@ -314,7 +314,7 @@ export const LearnISL: React.FC = () => {
                       e.stopPropagation();
                       startPractice(item);
                     }}
-                    className="flex items-center space-x-1 text-teal-300 hover:text-teal-200 font-semibold text-xs"
+                    className="flex items-center space-x-1 text-teal-600 dark:text-teal-300 hover:text-teal-700 dark:hover:text-teal-200 font-semibold text-xs"
                   >
                     <span>Practice</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -328,62 +328,62 @@ export const LearnISL: React.FC = () => {
         {/* Right Column: Selected Sign Details / Live Practice Mode (5 cols) */}
         <div className="lg:col-span-5">
           {selectedSign && (
-            <div className="sticky top-24 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div className="sticky top-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm dark:shadow-xl">
               
               {!isPracticing ? (
                 /* Detail View */
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-teal-400">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
                       Gesture Specification
                     </span>
                     <button
                       onClick={() => speak(`${selectedSign.display_name}. ${selectedSign.description}`)}
-                      className="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-teal-400"
+                      className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400 transition-colors"
                       title="Read Description"
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <h2 className="text-2xl font-extrabold text-white mb-1">
+                  <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">
                     {selectedSign.display_name}
                   </h2>
-                  <div className="flex items-center space-x-2 text-xs text-slate-400 mb-4">
-                    <span className="bg-slate-800 px-2 py-0.5 rounded">{selectedSign.category}</span>
-                    <span className="bg-slate-800 px-2 py-0.5 rounded">{selectedSign.difficulty}</span>
+                  <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400 mb-4">
+                    <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300">{selectedSign.category}</span>
+                    <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300">{selectedSign.difficulty}</span>
                   </div>
 
                   {/* Large High-Res Hand Illustration (Guaranteed 100% Inline Rendering) */}
                   <HandVisual signName={selectedSign.sign_name} className="w-full h-44 mb-5" />
 
                   <div className="space-y-4 text-xs">
-                    <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
-                      <strong className="text-slate-200 block mb-1 text-sm font-semibold">
+                    <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800/80">
+                      <strong className="text-slate-900 dark:text-slate-200 block mb-1 text-sm font-semibold">
                         Hand Configuration
                       </strong>
-                      <p className="text-slate-400 leading-relaxed">{selectedSign.hand_shape}</p>
+                      <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{selectedSign.hand_shape}</p>
                     </div>
 
-                    <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
-                      <strong className="text-slate-200 block mb-1 text-sm font-semibold">
+                    <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800/80">
+                      <strong className="text-slate-900 dark:text-slate-200 block mb-1 text-sm font-semibold">
                         Kinematic Motion
                       </strong>
-                      <p className="text-slate-400 leading-relaxed">{selectedSign.movement}</p>
+                      <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{selectedSign.movement}</p>
                     </div>
 
-                    <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
-                      <strong className="text-slate-200 block mb-1 text-sm font-semibold">
+                    <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800/80">
+                      <strong className="text-slate-900 dark:text-slate-200 block mb-1 text-sm font-semibold">
                         Example Context
                       </strong>
-                      <p className="text-teal-300 italic">"{selectedSign.usage_example}"</p>
+                      <p className="text-teal-700 dark:text-teal-300 italic">"{selectedSign.usage_example}"</p>
                     </div>
                   </div>
 
                   <div className="mt-6">
                     <button
                       onClick={() => startPractice(selectedSign)}
-                      className="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-slate-950 font-bold py-3 px-4 rounded-xl shadow-lg shadow-teal-500/20 transition-all transform active:scale-95"
+                      className="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-slate-950 font-bold py-3 px-4 rounded-xl shadow-md shadow-teal-500/20 transition-all transform active:scale-95"
                     >
                       <Camera className="w-5 h-5" />
                       <span>Start Interactive Practice</span>
@@ -394,24 +394,24 @@ export const LearnISL: React.FC = () => {
                 /* Interactive Practice Camera View */
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold text-teal-400 uppercase tracking-wider flex items-center space-x-1.5">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
+                    <span className="text-xs font-semibold text-teal-700 dark:text-teal-400 uppercase tracking-wider flex items-center space-x-1.5">
+                      <Sparkles className="w-4 h-4 text-amber-500" />
                       <span>Practice Mode</span>
                     </span>
                     <button
                       onClick={stopPractice}
-                      className="text-xs text-slate-400 hover:text-white font-medium"
+                      className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
                     >
                       Exit Practice
                     </button>
                   </div>
 
-                  <h3 className="text-xl font-bold text-white mb-2">
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
                     Target: {selectedSign.display_name}
                   </h3>
 
                   {/* Practice Video Feed */}
-                  <div className="relative aspect-[4/3] bg-slate-950 rounded-xl overflow-hidden border border-slate-800 mb-4">
+                  <div className="relative aspect-[4/3] bg-slate-950 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-800 mb-4 shadow-sm">
                     <video
                       ref={practiceVideoRef}
                       className="w-full h-full object-cover transform -scale-x-100"
@@ -436,20 +436,20 @@ export const LearnISL: React.FC = () => {
 
                   {/* Real-time Feedback & Accuracy Meter */}
                   <div className="space-y-3">
-                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-center font-medium text-slate-300">
+                    <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-center font-medium text-slate-800 dark:text-slate-300 shadow-2xs">
                       {practiceFeedback}
                     </div>
 
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs">
-                        <span className="text-slate-400">Match Confidence</span>
-                        <span className="font-mono text-teal-400 font-bold">
+                        <span className="text-slate-500 dark:text-slate-400">Match Confidence</span>
+                        <span className="font-mono text-teal-700 dark:text-teal-400 font-bold">
                           {(practiceConfidence * 100).toFixed(0)}%
                         </span>
                       </div>
-                      <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                      <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
                         <div
-                          className="bg-teal-400 h-full rounded-full transition-all duration-200"
+                          className="bg-teal-500 dark:bg-teal-400 h-full rounded-full transition-all duration-200"
                           style={{ width: `${practiceConfidence * 100}%` }}
                         />
                       </div>
@@ -461,13 +461,13 @@ export const LearnISL: React.FC = () => {
                           setPracticeSuccess(false);
                           successTimerRef.current = 0;
                         }}
-                        className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-2 rounded-lg font-medium"
+                        className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs py-2 rounded-lg font-medium transition-colors"
                       >
                         Try Again
                       </button>
                       <button
                         onClick={stopPractice}
-                        className="flex-1 bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs py-2 rounded-lg font-medium"
+                        className="flex-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 dark:bg-teal-500/15 dark:border-teal-500/30 dark:text-teal-300 text-xs py-2 rounded-lg font-medium transition-colors"
                       >
                         Done
                       </button>

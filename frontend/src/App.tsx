@@ -11,6 +11,23 @@ export function App() {
   const [activeTab, setActiveTab] = useState<'translate' | 'learn' | 'analytics' | 'about'>('translate');
   const [backendHealthy, setBackendHealthy] = useState<boolean>(false);
   const [modelAccuracy, setModelAccuracy] = useState<number>(0.9754);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const saved = localStorage.getItem('signbridge_theme');
+    return (saved === 'dark' || saved === 'light') ? saved : 'light';
+  });
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    localStorage.setItem('signbridge_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
 
   useEffect(() => {
     const checkStatus = async () => {
@@ -33,12 +50,14 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-teal-500 selection:text-white">
+    <div className={`min-h-screen ${theme === 'dark' ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'} flex flex-col font-sans selection:bg-teal-500 selection:text-white transition-colors duration-200`}>
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         backendHealthy={backendHealthy}
         modelAccuracy={modelAccuracy}
+        theme={theme}
+        toggleTheme={toggleTheme}
       />
 
       <main className="flex-1">

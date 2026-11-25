@@ -289,15 +289,15 @@ export const LiveTranslator: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center space-x-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 dark:bg-teal-500/20 dark:text-teal-300 dark:border-teal-500/30">
                 Core Module
               </span>
-              <span className="text-xs text-slate-400 font-mono">15 ISL Classes Supported</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">15 ISL Classes Supported</span>
             </div>
-            <h1 className="text-3xl font-extrabold text-white tracking-tight mt-1">
+            <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
               Live Sign Translator
             </h1>
-            <p className="text-slate-400 text-sm mt-1 max-w-2xl">
+            <p className="text-slate-600 dark:text-slate-400 text-sm mt-1 max-w-2xl">
               Real-time Indian Sign Language gesture recognition via client-side MediaPipe landmark extraction 
               and server-side 79-D invariant feature classification.
             </p>
@@ -308,7 +308,7 @@ export const LiveTranslator: React.FC = () => {
             {!isCameraActive ? (
               <button
                 onClick={startCamera}
-                className="flex items-center space-x-2 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-slate-950 font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-teal-500/25 transition-all transform active:scale-95"
+                className="flex items-center space-x-2 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-slate-950 font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-teal-500/25 transition-all transform active:scale-95"
               >
                 <Camera className="w-5 h-5" />
                 <span>Start Camera</span>
@@ -316,7 +316,7 @@ export const LiveTranslator: React.FC = () => {
             ) : (
               <button
                 onClick={stopCamera}
-                className="flex items-center space-x-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 font-semibold px-5 py-2.5 rounded-xl transition-all transform active:scale-95"
+                className="flex items-center space-x-2 bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/30 hover:bg-rose-100 dark:hover:bg-rose-500/30 font-semibold px-5 py-2.5 rounded-xl transition-all transform active:scale-95"
               >
                 <CameraOff className="w-5 h-5" />
                 <span>Stop Camera</span>
@@ -406,9 +406,9 @@ export const LiveTranslator: React.FC = () => {
           </div>
 
           {/* Video Controls & Sensitivity Bar */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center space-x-3 text-xs text-slate-300">
-              <Sliders className="w-4 h-4 text-teal-400" />
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+            <div className="flex items-center space-x-3 text-xs text-slate-700 dark:text-slate-300">
+              <Sliders className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               <span>Confidence Threshold: <strong>{(confidenceThreshold * 100).toFixed(0)}%</strong></span>
               <input
                 type="range"
@@ -417,17 +417,17 @@ export const LiveTranslator: React.FC = () => {
                 step="0.05"
                 value={confidenceThreshold}
                 onChange={(e) => setConfidenceThreshold(parseFloat(e.target.value))}
-                className="w-28 accent-teal-400 cursor-pointer"
+                className="w-28 accent-teal-600 cursor-pointer"
               />
             </div>
 
             <div className="flex items-center space-x-3">
-              <label className="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer select-none">
+              <label className="flex items-center space-x-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={autoAddEnabled}
                   onChange={(e) => setAutoAddEnabled(e.target.checked)}
-                  className="rounded border-slate-700 text-teal-500 focus:ring-teal-400 bg-slate-800"
+                  className="rounded border-slate-300 dark:border-slate-700 text-teal-600 focus:ring-teal-500 bg-white dark:bg-slate-800"
                 />
                 <span>Auto-Add Stable Signs (&gt;1.2s)</span>
               </label>
@@ -439,11 +439,11 @@ export const LiveTranslator: React.FC = () => {
         <div className="lg:col-span-5 space-y-4">
           
           {/* Main Recognition Card */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-            <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs dark:shadow-xl relative overflow-hidden">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
               <span className="uppercase tracking-wider font-semibold">Predicted ISL Sign</span>
               {prediction?.latency_ms ? (
-                <span className="font-mono text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded border border-teal-500/20">
+                <span className="font-mono text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-500/10 px-2 py-0.5 rounded border border-teal-200 dark:border-teal-500/20">
                   {prediction.latency_ms.toFixed(1)} ms
                 </span>
               ) : null}
@@ -452,11 +452,11 @@ export const LiveTranslator: React.FC = () => {
             {/* Recognized Word & Hand Visual Image */}
             <div className="my-4 flex items-center justify-between gap-3">
               <div>
-                <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white flex items-center space-x-2">
+                <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center space-x-2">
                   <span>{prediction?.display_name || 'Awaiting Gesture...'}</span>
                 </div>
                 <p className={`text-xs mt-1.5 font-medium ${
-                  prediction?.is_valid ? 'text-teal-400' : 'text-slate-400'
+                  prediction?.is_valid ? 'text-teal-600 dark:text-teal-400 font-semibold' : 'text-slate-500 dark:text-slate-400'
                 }`}>
                   {prediction?.status || 'Start camera and present an ISL hand sign'}
                 </p>
@@ -464,7 +464,7 @@ export const LiveTranslator: React.FC = () => {
 
               {/* Hand Visual Avatar */}
               {prediction?.sign && prediction.sign !== 'NO_HAND' && prediction.sign !== 'UNKNOWN' && prediction.sign !== 'ERROR' && (
-                <div className="w-16 h-16 rounded-xl bg-slate-950 border border-teal-500/30 overflow-hidden p-1 flex-shrink-0 shadow-lg shadow-teal-500/10 flex items-center justify-center">
+                <div className="w-16 h-16 rounded-xl bg-slate-50 dark:bg-slate-950 border border-teal-500/40 overflow-hidden p-1 flex-shrink-0 shadow-sm flex items-center justify-center">
                   <HandVisual
                     signName={prediction.sign}
                     className="w-full h-full"
@@ -475,21 +475,21 @@ export const LiveTranslator: React.FC = () => {
             </div>
 
             {/* Confidence Bar */}
-            <div className="space-y-1.5 pt-2 border-t border-slate-800/80">
+            <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-800/80">
               <div className="flex justify-between text-xs">
-                <span className="text-slate-400">Prediction Confidence</span>
-                <span className="font-mono font-semibold text-slate-200">
+                <span className="text-slate-500 dark:text-slate-400">Prediction Confidence</span>
+                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
                   {prediction ? `${(prediction.confidence * 100).toFixed(1)}%` : '0.0%'}
                 </span>
               </div>
-              <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+              <div className="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
                 <div 
                   className={`h-full transition-all duration-300 rounded-full ${
                     !prediction || !prediction.is_valid
-                      ? 'bg-slate-700'
+                      ? 'bg-slate-300 dark:bg-slate-700'
                       : prediction.confidence >= 0.85
-                      ? 'bg-gradient-to-r from-teal-400 to-emerald-400'
-                      : 'bg-teal-400'
+                      ? 'bg-gradient-to-r from-teal-500 to-emerald-500'
+                      : 'bg-teal-500'
                   }`}
                   style={{ width: `${prediction ? Math.min(prediction.confidence * 100, 100) : 0}%` }}
                 />
@@ -498,22 +498,22 @@ export const LiveTranslator: React.FC = () => {
 
             {/* Top Class Probabilities Distribution */}
             {prediction && prediction.probabilities && Object.keys(prediction.probabilities).length > 0 && (
-              <div className="mt-5 pt-4 border-t border-slate-800/80">
-                <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block mb-2.5">
+              <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800/80">
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block mb-2.5">
                   Top Class Probabilities
                 </span>
                 <div className="space-y-2">
                   {Object.entries(prediction.probabilities).map(([name, prob]) => (
                     <div key={name} className="flex items-center justify-between text-xs">
-                      <span className="text-slate-300 truncate max-w-[180px]">{name}</span>
+                      <span className="text-slate-700 dark:text-slate-300 truncate max-w-[180px]">{name}</span>
                       <div className="flex items-center space-x-2">
-                        <div className="w-20 bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                        <div className="w-20 bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
                           <div 
-                            className="bg-teal-400/80 h-full rounded-full" 
+                            className="bg-teal-500 dark:bg-teal-400/80 h-full rounded-full" 
                             style={{ width: `${prob * 100}%` }} 
                           />
                         </div>
-                        <span className="font-mono text-slate-400 text-[11px] w-10 text-right">
+                        <span className="font-mono text-slate-500 dark:text-slate-400 text-[11px] w-10 text-right">
                           {(prob * 100).toFixed(0)}%
                         </span>
                       </div>
@@ -528,7 +528,7 @@ export const LiveTranslator: React.FC = () => {
               <button
                 disabled={!prediction || !prediction.is_valid || prediction.display_name === 'Sign not recognized'}
                 onClick={() => handleAddWord(prediction!.display_name)}
-                className="flex-1 flex items-center justify-center space-x-2 bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/40 text-teal-300 font-semibold py-2.5 px-4 rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 flex items-center justify-center space-x-2 bg-teal-50 hover:bg-teal-100 border border-teal-300 text-teal-800 dark:bg-teal-500/15 dark:hover:bg-teal-500/25 dark:border-teal-500/40 dark:text-teal-300 font-semibold py-2.5 px-4 rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Word to Sentence</span>
@@ -538,18 +538,18 @@ export const LiveTranslator: React.FC = () => {
                 disabled={!prediction || !prediction.is_valid}
                 onClick={() => speak(prediction!.display_name)}
                 title="Speak Word"
-                className="bg-slate-800 hover:bg-slate-700 text-slate-300 p-2.5 rounded-xl border border-slate-700 transition-all disabled:opacity-40"
+                className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 p-2.5 rounded-xl transition-all disabled:opacity-40"
               >
-                <Volume2 className="w-5 h-5 text-teal-400" />
+                <Volume2 className="w-5 h-5 text-teal-600 dark:text-teal-400" />
               </button>
             </div>
           </div>
 
           {/* Quick Guide Pill */}
-          <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 text-xs text-slate-400 flex items-start space-x-3">
-            <Sparkles className="w-4 h-4 text-cyan-400 flex-shrink-0 mt-0.5" />
+          <div className="bg-teal-50/70 border border-teal-200/80 dark:bg-slate-900/60 dark:border-slate-800/80 rounded-xl p-4 text-xs text-slate-700 dark:text-slate-400 flex items-start space-x-3">
+            <Sparkles className="w-4 h-4 text-teal-600 dark:text-cyan-400 flex-shrink-0 mt-0.5" />
             <div>
-              <strong className="text-slate-300 block mb-0.5">ISL Practice Tip</strong>
+              <strong className="text-slate-900 dark:text-slate-300 block mb-0.5">ISL Practice Tip</strong>
               Hold your hand clearly within the camera frame with adequate lighting. The temporal smoothing filter stabilizes gestures to eliminate frame jitter.
             </div>
           </div>
@@ -557,13 +557,14 @@ export const LiveTranslator: React.FC = () => {
       </div>
 
       {/* Sentence Builder & Text-To-Speech Section */}
-      <div className="mt-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      {/* Sentence Builder & Text-To-Speech Section */}
+      <div className="mt-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs dark:shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
           <div>
-            <h2 className="text-xl font-bold text-white tracking-tight flex items-center space-x-2">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
               <span>Sentence Builder & Text-to-Speech</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Assemble sequential sign words into complete sentences and synthesize clear spoken audio.
             </p>
           </div>
@@ -573,7 +574,7 @@ export const LiveTranslator: React.FC = () => {
             <button
               onClick={() => speak(sentenceText)}
               disabled={!sentenceText.trim() || isSpeaking}
-              className="flex items-center space-x-2 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-slate-950 font-semibold px-4 py-2 rounded-xl text-xs transition-all disabled:opacity-40"
+              className="flex items-center space-x-2 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-slate-950 font-semibold px-4 py-2 rounded-xl text-xs transition-all disabled:opacity-40 shadow-xs"
             >
               <Volume2 className="w-4 h-4" />
               <span>{isSpeaking ? 'Speaking...' : 'Speak Sentence'}</span>
@@ -582,7 +583,7 @@ export const LiveTranslator: React.FC = () => {
             {isSpeaking && (
               <button
                 onClick={stop}
-                className="bg-rose-500/20 text-rose-300 border border-rose-500/30 p-2 rounded-xl text-xs"
+                className="bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/30 p-2 rounded-xl text-xs"
                 title="Stop audio"
               >
                 <VolumeX className="w-4 h-4" />
@@ -592,16 +593,16 @@ export const LiveTranslator: React.FC = () => {
             <button
               onClick={handleCopySentence}
               disabled={!sentenceText.trim()}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-300 p-2 rounded-xl border border-slate-700 transition-all disabled:opacity-40"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 p-2 rounded-xl transition-all disabled:opacity-40"
               title="Copy Sentence"
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-4 h-4" />}
             </button>
 
             <button
               onClick={() => setSentenceWords([])}
               disabled={sentenceWords.length === 0}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-rose-400 p-2 rounded-xl border border-slate-700 transition-all disabled:opacity-40"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-rose-600 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-rose-400 p-2 rounded-xl transition-all disabled:opacity-40"
               title="Clear Sentence"
             >
               <Trash2 className="w-4 h-4" />
@@ -610,21 +611,21 @@ export const LiveTranslator: React.FC = () => {
         </div>
 
         {/* Word Chips Row */}
-        <div className="min-h-[52px] bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center gap-2 mb-4">
+        <div className="min-h-[52px] bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-wrap items-center gap-2 mb-4">
           {sentenceWords.length === 0 ? (
-            <span className="text-xs text-slate-500 italic">
+            <span className="text-xs text-slate-400 italic">
               No words added yet. Use "Add Word to Sentence" or enable Auto-Add while signing.
             </span>
           ) : (
             sentenceWords.map((word, idx) => (
               <span
                 key={`${word}-${idx}`}
-                className="inline-flex items-center space-x-1.5 bg-teal-500/15 border border-teal-500/30 text-teal-200 px-3 py-1 rounded-lg text-xs font-medium"
+                className="inline-flex items-center space-x-1.5 bg-teal-50 border border-teal-200 text-teal-800 dark:bg-teal-500/15 dark:border-teal-500/30 dark:text-teal-200 px-3 py-1 rounded-lg text-xs font-medium shadow-2xs"
               >
                 <span>{word}</span>
                 <button
                   onClick={() => handleRemoveWord(idx)}
-                  className="text-teal-400 hover:text-rose-400 transition-colors"
+                  className="text-teal-600 hover:text-rose-600 dark:text-teal-400 dark:hover:text-rose-400 transition-colors font-bold"
                 >
                   &times;
                 </button>
@@ -640,12 +641,12 @@ export const LiveTranslator: React.FC = () => {
             onChange={(e) => setSentenceText(e.target.value)}
             placeholder="Combined sentence text will appear here. You can also edit freely..."
             rows={2}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-teal-500 transition-colors resize-none"
+            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-teal-500 transition-colors resize-none shadow-xs"
           />
         </div>
 
         {/* Speech Voice Customization Accordion */}
-        <div className="mt-4 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400">
           <div className="flex items-center space-x-2">
             <span>Voice:</span>
             <select
@@ -654,7 +655,7 @@ export const LiveTranslator: React.FC = () => {
                 const v = voices.find(voice => voice.name === e.target.value);
                 if (v) setSelectedVoice(v);
               }}
-              className="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-slate-200 text-xs focus:outline-none"
+              className="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-slate-800 dark:text-slate-200 text-xs focus:outline-none"
             >
               {voices.map(v => (
                 <option key={v.name} value={v.name}>
@@ -674,7 +675,7 @@ export const LiveTranslator: React.FC = () => {
                 step="0.05"
                 value={rate}
                 onChange={(e) => setRate(parseFloat(e.target.value))}
-                className="w-20 accent-teal-400"
+                className="w-20 accent-teal-600 dark:accent-teal-400"
               />
             </div>
             <div className="flex items-center space-x-2">
@@ -686,15 +687,15 @@ export const LiveTranslator: React.FC = () => {
                 step="0.05"
                 value={pitch}
                 onChange={(e) => setPitch(parseFloat(e.target.value))}
-                className="w-20 accent-teal-400"
+                className="w-20 accent-teal-600 dark:accent-teal-400"
               />
             </div>
           </div>
         </div>
 
         {/* Linguistic Note */}
-        <div className="mt-4 bg-slate-800/40 border border-slate-800 rounded-lg p-3 text-[11px] text-slate-400">
-          <strong>Linguistic Context Note:</strong> Indian Sign Language (ISL) has its own rich grammatical structure (Subject-Object-Verb order, facial expressions, and spatial syntax). SignBridge AI v1.0 recognizes isolated standard vocabulary signs; sentence generation combines recognized tokens for accessible speech readout.
+        <div className="mt-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-lg p-3 text-[11px] text-slate-600 dark:text-slate-400">
+          <strong className="text-slate-800 dark:text-slate-200">Linguistic Context Note:</strong> Indian Sign Language (ISL) has its own rich grammatical structure (Subject-Object-Verb order, facial expressions, and spatial syntax). SignBridge AI v1.0 recognizes isolated standard vocabulary signs; sentence generation combines recognized tokens for accessible speech readout.
         </div>
       </div>
     </div>
