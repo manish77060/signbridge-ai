@@ -1,0 +1,30 @@
+{
+  "model_type": "RandomForestClassifier",
+  "n_estimators": 150,
+  "max_depth": 20,
+  "features_dimension": 79,
+  "training_samples": 7200,
+  "validation_samples": 2400,
+  "test_samples": 2400,
+  "validation_accuracy": 0.9829,
+  "validation_f1_macro": 0.9829,
+  "avg_latency_ms": 12.832,
+  "classes": [
+    "Bad",
+    "Father",
+    "Food",
+    "Good",
+    "Help",
+    "I_Love_You",
+    "Mother",
+    "Namaste_Hello",
+    "No",
+    "Peace",
+    "Please",
+    "Stop",
+    "Thank_You",
+    "Water",
+    "Yes"
+  ],
+  "num_classes": 15
+}
