@@ -1,5 +1,5 @@
 import os
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -82,6 +82,16 @@ if os.path.exists(FRONTEND_DIST):
             "api_docs": "/docs",
             "health_check": "/api/health"
         }
+
+    # SPA catch-all fallback for client-side routes (/learn, /analytics, /about)
+    @app.get("/{full_path:path}")
+    def serve_spa(full_path: str):
+        if full_path.startswith("api/") or full_path == "docs" or full_path == "openapi.json":
+            raise HTTPException(status_code=404, detail="Endpoint not found")
+        file_path = os.path.join(FRONTEND_DIST, full_path)
+        if os.path.exists(file_path) and os.path.isfile(file_path):
+            return FileResponse(file_path)
+        return FileResponse(os.path.join(FRONTEND_DIST, "index.html"))
 else:
     @app.get("/")
     def root():

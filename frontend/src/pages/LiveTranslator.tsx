@@ -7,6 +7,7 @@ import { api } from '../services/api';
 import { PredictionResult, Landmark } from '../types';
 import { useSpeech } from '../hooks/useSpeech';
 import { getMediaPipe } from '../services/mediapipeLoader';
+import { HandVisual } from '../components/HandVisual';
 
 export const LiveTranslator: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -464,10 +465,10 @@ export const LiveTranslator: React.FC = () => {
               {/* Hand Visual Avatar */}
               {prediction?.sign && prediction.sign !== 'NO_HAND' && prediction.sign !== 'UNKNOWN' && prediction.sign !== 'ERROR' && (
                 <div className="w-16 h-16 rounded-xl bg-slate-950 border border-teal-500/30 overflow-hidden p-1 flex-shrink-0 shadow-lg shadow-teal-500/10 flex items-center justify-center">
-                  <img
-                    src={`/signs/${prediction.sign.toLowerCase()}.svg`}
-                    alt={prediction.display_name}
-                    className="w-full h-full object-contain"
+                  <HandVisual
+                    signName={prediction.sign}
+                    className="w-full h-full"
+                    showEmoji={false}
                   />
                 </div>
               )}

@@ -8,6 +8,7 @@ import { api } from '../services/api';
 import { VocabularyItem, Landmark } from '../types';
 import { useSpeech } from '../hooks/useSpeech';
 import { getMediaPipe } from '../services/mediapipeLoader';
+import { HandVisual } from '../components/HandVisual';
 
 export const LearnISL: React.FC = () => {
   const [vocabulary, setVocabulary] = useState<VocabularyItem[]>([]);
@@ -295,14 +296,9 @@ export const LearnISL: React.FC = () => {
 
                 <h3 className="text-lg font-bold text-white mb-2">{item.display_name}</h3>
                 
-                {/* Visual Hand Gesture Illustration */}
-                <div className="w-full h-32 rounded-xl bg-slate-950/70 border border-slate-800/80 mb-3 overflow-hidden flex items-center justify-center p-2 group hover:border-teal-500/40 transition-all">
-                  <img
-                    src={`/signs/${item.sign_name.toLowerCase()}.svg`}
-                    alt={`${item.display_name} hand sign`}
-                    className="w-full h-full object-contain transform group-hover:scale-105 transition-transform"
-                    loading="lazy"
-                  />
+                {/* Visual Hand Gesture Illustration (Guaranteed 100% Inline Rendering) */}
+                <div className="mb-3 group-hover:border-teal-500/50 transition-all">
+                  <HandVisual signName={item.sign_name} className="w-full h-36" />
                 </div>
 
                 <p className="text-xs text-slate-400 line-clamp-2 mb-4 leading-relaxed">
@@ -358,14 +354,8 @@ export const LearnISL: React.FC = () => {
                     <span className="bg-slate-800 px-2 py-0.5 rounded">{selectedSign.difficulty}</span>
                   </div>
 
-                  {/* Large High-Res Hand Illustration */}
-                  <div className="w-full h-44 rounded-2xl bg-slate-950 border border-slate-800/80 mb-5 overflow-hidden flex items-center justify-center p-3 shadow-inner">
-                    <img
-                      src={`/signs/${selectedSign.sign_name.toLowerCase()}.svg`}
-                      alt={`${selectedSign.display_name} hand gesture`}
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
+                  {/* Large High-Res Hand Illustration (Guaranteed 100% Inline Rendering) */}
+                  <HandVisual signName={selectedSign.sign_name} className="w-full h-44 mb-5" />
 
                   <div className="space-y-4 text-xs">
                     <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
