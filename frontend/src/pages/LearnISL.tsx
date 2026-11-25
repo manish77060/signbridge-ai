@@ -100,9 +100,9 @@ export const LearnISL: React.FC = () => {
         });
         hands.setOptions({
           maxNumHands: 1,
-          modelComplexity: 1,
-          minDetectionConfidence: 0.6,
-          minTrackingConfidence: 0.6,
+          modelComplexity: 0,
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.5,
         });
         hands.onResults((results: any) => onPracticeResults(results, targetSignName));
         mpHandsRef.current = hands;

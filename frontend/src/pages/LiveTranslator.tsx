@@ -28,9 +28,23 @@ export const LiveTranslator: React.FC = () => {
   const [sentenceText, setSentenceText] = useState<string>('');
   const [autoAddEnabled, setAutoAddEnabled] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
-  const [lastAutoAddedSign, setLastAutoAddedSign] = useState<string | null>(null);
-  const stableDurationRef = useRef<number>(0);
+  
+  // High-performance state tracking refs (prevents render stalls)
+  const confidenceThresholdRef = useRef<number>(confidenceThreshold);
+  const autoAddRef = useRef<boolean>(autoAddEnabled);
+  const isInferencingRef = useRef<boolean>(false);
   const lastSignRef = useRef<string | null>(null);
+  const lastAutoAddedSignRef = useRef<string | null>(null);
+  const stableStartTimeRef = useRef<number>(0);
+
+  // Sync state to refs
+  useEffect(() => {
+    confidenceThresholdRef.current = confidenceThreshold;
+  }, [confidenceThreshold]);
+
+  useEffect(() => {
+    autoAddRef.current = autoAddEnabled;
+  }, [autoAddEnabled]);
 
   // Speech Hook
   const { 
@@ -50,8 +64,8 @@ export const LiveTranslator: React.FC = () => {
     setSentenceText(sentenceWords.join(' '));
   }, [sentenceWords]);
 
-  // Handle MediaPipe Landmark Results
-  const onResults = useCallback(async (results: any) => {
+  // Handle MediaPipe Landmark Results (Lightweight, 60 FPS non-blocking render loop)
+  const onResults = useCallback((results: any) => {
     // Calculate FPS
     frameCountRef.current += 1;
     const now = Date.now();
@@ -68,83 +82,66 @@ export const LiveTranslator: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Match canvas dimensions to video
     if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
       canvas.width = video.videoWidth || 640;
       canvas.height = video.videoHeight || 480;
     }
 
-    ctx.save();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
       setHandDetected(true);
       const landmarks = results.multiHandLandmarks[0];
 
-      // Draw hand skeleton on canvas
+      // Instant 60 FPS skeleton rendering
       drawHandSkeleton(ctx, landmarks, canvas.width, canvas.height);
 
-      // Fast backend inference at full camera framerate (~30 calls/second, every 35ms)
-      if (now - lastInferenceTimeRef.current >= 35 && !isModelInferencing) {
+      // Decoupled asynchronous server prediction (doesn't stall canvas framerate)
+      if (now - lastInferenceTimeRef.current >= 40 && !isInferencingRef.current) {
         lastInferenceTimeRef.current = now;
-        setIsModelInferencing(true);
+        isInferencingRef.current = true;
 
-        try {
-          const lms: Landmark[] = landmarks.map((lm: any) => ({
-            x: lm.x,
-            y: lm.y,
-            z: lm.z,
-            visibility: lm.visibility
-          }));
+        const lms: Landmark[] = landmarks.map((lm: any) => ({
+          x: lm.x,
+          y: lm.y,
+          z: lm.z,
+          visibility: lm.visibility
+        }));
 
-          const res = await api.predict(lms, confidenceThreshold);
-          setPrediction(res);
+        api.predict(lms, confidenceThresholdRef.current)
+          .then(res => {
+            setPrediction(res);
 
-          // Auto-add logic: trigger if sign is stable for > 1.2 seconds
-          if (autoAddEnabled && res.is_valid && res.display_name !== 'Sign not recognized') {
-            if (res.display_name === lastSignRef.current) {
-              stableDurationRef.current += (now - lastInferenceTimeRef.current);
-              if (stableDurationRef.current >= 1200 && lastAutoAddedSign !== res.display_name) {
-                setSentenceWords(prev => [...prev, res.display_name]);
-                setLastAutoAddedSign(res.display_name);
-                stableDurationRef.current = 0;
+            // Auto-add logic: trigger if sign is stable for > 1.0 seconds
+            if (autoAddRef.current && res.is_valid && res.display_name !== 'Sign not recognized') {
+              if (res.display_name === lastSignRef.current) {
+                if (Date.now() - stableStartTimeRef.current >= 1000 && lastAutoAddedSignRef.current !== res.display_name) {
+                  setSentenceWords(prev => [...prev, res.display_name]);
+                  lastAutoAddedSignRef.current = res.display_name;
+                  stableStartTimeRef.current = Date.now();
+                }
+              } else {
+                lastSignRef.current = res.display_name;
+                stableStartTimeRef.current = Date.now();
               }
             } else {
-              lastSignRef.current = res.display_name;
-              stableDurationRef.current = 0;
+              stableStartTimeRef.current = Date.now();
+              if (!res.is_valid) {
+                lastAutoAddedSignRef.current = null;
+              }
             }
-          } else {
-            stableDurationRef.current = 0;
-            if (!res.is_valid) {
-              setLastAutoAddedSign(null);
-            }
-          }
-        } catch (err) {
-          console.error('Inference error:', err);
-        } finally {
-          setIsModelInferencing(false);
-        }
+          })
+          .catch(() => {})
+          .finally(() => {
+            isInferencingRef.current = false;
+          });
       }
     } else {
       setHandDetected(false);
       lastSignRef.current = null;
-      stableDurationRef.current = 0;
-      // When no hand in frame, update status
-      if (prediction && prediction.sign !== 'NO_HAND') {
-        setPrediction({
-          sign: 'NO_HAND',
-          display_name: 'No Hand Detected',
-          confidence: 0,
-          is_valid: false,
-          status: 'Position hand within camera frame',
-          probabilities: {},
-          latency_ms: 0
-        });
-      }
+      stableStartTimeRef.current = Date.now();
     }
-
-    ctx.restore();
-  }, [confidenceThreshold, isModelInferencing, autoAddEnabled, lastAutoAddedSign, prediction]);
+  }, []);
 
   // Canvas drawing routine for landmarks & bones
   const drawHandSkeleton = (ctx: CanvasRenderingContext2D, landmarks: any[], width: number, height: number) => {
@@ -157,11 +154,9 @@ export const LiveTranslator: React.FC = () => {
       [5, 9], [9, 13], [13, 17]             // Palm base
     ];
 
-    // Draw lines
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(45, 212, 191, 0.85)'; // Teal line
-    ctx.shadowBlur = 8;
-    ctx.shadowColor = '#14b8a6';
+    // Draw lines (fast path without expensive canvas blur)
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#2dd4bf';
 
     for (const [startIdx, endIdx] of CONNECTIONS) {
       const p1 = landmarks[startIdx];
@@ -172,20 +167,18 @@ export const LiveTranslator: React.FC = () => {
       ctx.stroke();
     }
 
-    // Draw landmark joints
+    // Draw landmark joints (fast crisp circles)
     for (let i = 0; i < landmarks.length; i++) {
       const p = landmarks[i];
       const x = p.x * width;
       const y = p.y * height;
 
       ctx.beginPath();
-      // Fingertips are accented cyan
       const isTip = [4, 8, 12, 16, 20].includes(i);
-      ctx.arc(x, y, isTip ? 6 : 4, 0, 2 * Math.PI);
+      ctx.arc(x, y, isTip ? 5 : 3.5, 0, 2 * Math.PI);
       ctx.fillStyle = isTip ? '#38bdf8' : '#ffffff';
-      ctx.shadowColor = isTip ? '#38bdf8' : '#14b8a6';
       ctx.fill();
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1;
       ctx.strokeStyle = '#0f172a';
       ctx.stroke();
     }
@@ -203,9 +196,9 @@ export const LiveTranslator: React.FC = () => {
         });
         hands.setOptions({
           maxNumHands: 1,
-          modelComplexity: 1,
-          minDetectionConfidence: 0.6,
-          minTrackingConfidence: 0.6,
+          modelComplexity: 0, // Lite model for smooth 60 FPS real-time tracking
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.5,
         });
         hands.onResults(onResults);
         mpHandsRef.current = hands;
