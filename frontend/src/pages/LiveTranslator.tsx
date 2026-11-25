@@ -8,6 +8,7 @@ import { PredictionResult, Landmark } from '../types';
 import { useSpeech } from '../hooks/useSpeech';
 import { getMediaPipe } from '../services/mediapipeLoader';
 import { HandVisual } from '../components/HandVisual';
+import { playRecognitionSound, getSpokenTextForSign } from '../services/sound';
 
 export const LiveTranslator: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -24,6 +25,10 @@ export const LiveTranslator: React.FC = () => {
   const [confidenceThreshold, setConfidenceThreshold] = useState<number>(0.45);
   const [handDetected, setHandDetected] = useState<boolean>(false);
   
+  // Voice & Audio Output State
+  const [autoSpeakSign, setAutoSpeakSign] = useState<boolean>(true);
+  const [soundEffectsEnabled, setSoundEffectsEnabled] = useState<boolean>(true);
+
   // Sentence Builder State
   const [sentenceWords, setSentenceWords] = useState<string[]>([]);
   const [sentenceText, setSentenceText] = useState<string>('');
@@ -33,10 +38,18 @@ export const LiveTranslator: React.FC = () => {
   // High-performance state tracking refs (prevents render stalls)
   const confidenceThresholdRef = useRef<number>(confidenceThreshold);
   const autoAddRef = useRef<boolean>(autoAddEnabled);
+  const autoSpeakSignRef = useRef<boolean>(autoSpeakSign);
+  const soundEffectsRef = useRef<boolean>(soundEffectsEnabled);
   const isInferencingRef = useRef<boolean>(false);
   const lastSignRef = useRef<string | null>(null);
   const lastAutoAddedSignRef = useRef<string | null>(null);
   const stableStartTimeRef = useRef<number>(0);
+
+  // Sign Voice Announce Tracking Refs
+  const lastSpokenSignRef = useRef<string | null>(null);
+  const lastSpokenTimeRef = useRef<number>(0);
+  const signHoldStartTimeRef = useRef<number>(0);
+  const currentCandidateSignRef = useRef<string | null>(null);
 
   // Sync state to refs
   useEffect(() => {
@@ -46,6 +59,14 @@ export const LiveTranslator: React.FC = () => {
   useEffect(() => {
     autoAddRef.current = autoAddEnabled;
   }, [autoAddEnabled]);
+
+  useEffect(() => {
+    autoSpeakSignRef.current = autoSpeakSign;
+  }, [autoSpeakSign]);
+
+  useEffect(() => {
+    soundEffectsRef.current = soundEffectsEnabled;
+  }, [soundEffectsEnabled]);
 
   // Speech Hook
   const { 
@@ -113,7 +134,36 @@ export const LiveTranslator: React.FC = () => {
           .then(res => {
             setPrediction(res);
 
-            // Auto-add logic: trigger if sign is stable for > 1.0 seconds
+            // 1. Auto-Voice Announce: Speak recognized sign out loud (e.g. "Stop", "Namaste", "Water", etc.)
+            if (res.is_valid && res.display_name && res.display_name !== 'Sign not recognized' && res.display_name !== 'Awaiting Gesture...') {
+              const spokenWord = getSpokenTextForSign(res.display_name);
+
+              if (res.display_name === currentCandidateSignRef.current) {
+                const holdDuration = Date.now() - signHoldStartTimeRef.current;
+                const isNewSign = spokenWord !== lastSpokenSignRef.current;
+                const cooldownElapsed = Date.now() - lastSpokenTimeRef.current >= 2800;
+
+                // When user holds gesture stably for >= 400ms and it's either new or cooled down
+                if (holdDuration >= 400 && (isNewSign || cooldownElapsed)) {
+                  if (soundEffectsRef.current) {
+                    playRecognitionSound('beep');
+                  }
+                  if (autoSpeakSignRef.current) {
+                    speak(spokenWord);
+                  }
+                  lastSpokenSignRef.current = spokenWord;
+                  lastSpokenTimeRef.current = Date.now();
+                }
+              } else {
+                currentCandidateSignRef.current = res.display_name;
+                signHoldStartTimeRef.current = Date.now();
+              }
+            } else {
+              currentCandidateSignRef.current = null;
+              signHoldStartTimeRef.current = Date.now();
+            }
+
+            // 2. Auto-add logic: trigger if sign is stable for > 1.0 seconds
             if (autoAddRef.current && res.is_valid && res.display_name !== 'Sign not recognized') {
               if (res.display_name === lastSignRef.current) {
                 if (Date.now() - stableStartTimeRef.current >= 1000 && lastAutoAddedSignRef.current !== res.display_name) {
@@ -140,6 +190,8 @@ export const LiveTranslator: React.FC = () => {
     } else {
       setHandDetected(false);
       lastSignRef.current = null;
+      currentCandidateSignRef.current = null;
+      lastSpokenSignRef.current = null; // Reset so presenting the gesture again immediately speaks
       stableStartTimeRef.current = Date.now();
     }
   }, []);
@@ -245,6 +297,9 @@ export const LiveTranslator: React.FC = () => {
     setIsCameraActive(false);
     setPrediction(null);
     setHandDetected(false);
+    lastSpokenSignRef.current = null;
+    currentCandidateSignRef.current = null;
+    stop();
     api.resetSmoothing();
   };
 
@@ -421,15 +476,40 @@ export const LiveTranslator: React.FC = () => {
               />
             </div>
 
-            <div className="flex items-center space-x-3">
-              <label className="flex items-center space-x-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+            <div className="flex flex-wrap items-center gap-4">
+              {/* Auto-Speak Sign (Voice) Toggle */}
+              <label className="flex items-center space-x-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={autoSpeakSign}
+                  onChange={(e) => setAutoSpeakSign(e.target.checked)}
+                  className="rounded border-slate-300 dark:border-slate-700 text-teal-600 focus:ring-teal-500 bg-white dark:bg-slate-800"
+                />
+                <Volume2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                <span>Auto-Speak Sign</span>
+              </label>
+
+              {/* Sound Chime Toggle */}
+              <label className="flex items-center space-x-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={soundEffectsEnabled}
+                  onChange={(e) => setSoundEffectsEnabled(e.target.checked)}
+                  className="rounded border-slate-300 dark:border-slate-700 text-teal-600 focus:ring-teal-500 bg-white dark:bg-slate-800"
+                />
+                <Sparkles className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                <span>Chime Tone</span>
+              </label>
+
+              {/* Auto-Add to Sentence Toggle */}
+              <label className="flex items-center space-x-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={autoAddEnabled}
                   onChange={(e) => setAutoAddEnabled(e.target.checked)}
                   className="rounded border-slate-300 dark:border-slate-700 text-teal-600 focus:ring-teal-500 bg-white dark:bg-slate-800"
                 />
-                <span>Auto-Add Stable Signs (&gt;1.2s)</span>
+                <span>Auto-Add to Sentence</span>
               </label>
             </div>
           </div>
@@ -442,11 +522,19 @@ export const LiveTranslator: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs dark:shadow-xl relative overflow-hidden">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
               <span className="uppercase tracking-wider font-semibold">Predicted ISL Sign</span>
-              {prediction?.latency_ms ? (
-                <span className="font-mono text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-500/10 px-2 py-0.5 rounded border border-teal-200 dark:border-teal-500/20">
-                  {prediction.latency_ms.toFixed(1)} ms
-                </span>
-              ) : null}
+              <div className="flex items-center space-x-2">
+                {isSpeaking && (
+                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-500/30 animate-pulse">
+                    <Volume2 className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+                    <span>Speaking</span>
+                  </span>
+                )}
+                {prediction?.latency_ms ? (
+                  <span className="font-mono text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-500/10 px-2 py-0.5 rounded border border-teal-200 dark:border-teal-500/20">
+                    {prediction.latency_ms.toFixed(1)} ms
+                  </span>
+                ) : null}
+              </div>
             </div>
 
             {/* Recognized Word & Hand Visual Image */}

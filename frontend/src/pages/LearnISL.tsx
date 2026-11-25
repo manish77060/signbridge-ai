@@ -9,6 +9,7 @@ import { VocabularyItem, Landmark } from '../types';
 import { useSpeech } from '../hooks/useSpeech';
 import { getMediaPipe } from '../services/mediapipeLoader';
 import { HandVisual } from '../components/HandVisual';
+import { playRecognitionSound, getSpokenTextForSign } from '../services/sound';
 
 export const LearnISL: React.FC = () => {
   const [vocabulary, setVocabulary] = useState<VocabularyItem[]>([]);
@@ -173,6 +174,8 @@ export const LearnISL: React.FC = () => {
               setPracticeSuccess(true);
               setPracticeFeedback('Sign Mastered! Excellent form!');
               setMasteredSigns(prev => new Set([...prev, targetSign]));
+              playRecognitionSound('success');
+              speak(`${getSpokenTextForSign(selectedSign?.display_name || targetSign)}! Mastered!`);
               confetti({
                 particleCount: 80,
                 spread: 70,
