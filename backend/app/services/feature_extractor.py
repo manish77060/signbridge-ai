@@ -33,7 +33,14 @@ class HandFeatureExtractor:
         wrist = coords[0]
         rel_coords = coords - wrist  # (21, 3)
 
-        # 2. Scale normalization using palm reference distance (Wrist -> Middle MCP #9)
+        # 2. Canonical Hand Orientation (Left-hand & Mirror Invariance)
+        # In canonical space, Pinky MCP (17) is to the right of Index MCP (5).
+        # If user shows a left hand or mirrored webcam (Pinky MCP x < Index MCP x),
+        # horizontally flip relative X coordinates so features are invariant!
+        if rel_coords[17, 0] < rel_coords[5, 0]:
+            rel_coords[:, 0] = -rel_coords[:, 0]
+
+        # 3. Scale normalization using palm reference distance (Wrist -> Middle MCP #9)
         ref_distance = np.linalg.norm(coords[9] - coords[0])
         if ref_distance < 1e-4:
             # Fallback to max span if middle MCP is collapsed

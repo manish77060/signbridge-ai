@@ -20,7 +20,7 @@ export const LiveTranslator: React.FC = () => {
 
   // Prediction State
   const [prediction, setPrediction] = useState<PredictionResult | null>(null);
-  const [confidenceThreshold, setConfidenceThreshold] = useState<number>(0.65);
+  const [confidenceThreshold, setConfidenceThreshold] = useState<number>(0.45);
   const [handDetected, setHandDetected] = useState<boolean>(false);
   
   // Sentence Builder State
@@ -84,8 +84,8 @@ export const LiveTranslator: React.FC = () => {
       // Draw hand skeleton on canvas
       drawHandSkeleton(ctx, landmarks, canvas.width, canvas.height);
 
-      // Throttle backend inference to ~15 calls/second (every 65ms)
-      if (now - lastInferenceTimeRef.current >= 65 && !isModelInferencing) {
+      // Fast backend inference at full camera framerate (~30 calls/second, every 35ms)
+      if (now - lastInferenceTimeRef.current >= 35 && !isModelInferencing) {
         lastInferenceTimeRef.current = now;
         setIsModelInferencing(true);
 

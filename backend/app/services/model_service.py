@@ -35,7 +35,7 @@ DISPLAY_NAMES = {
 }
 
 class ModelService:
-    def __init__(self, smoothing_window: int = 5):
+    def __init__(self, smoothing_window: int = 2):
         self.model = None
         self.label_encoder = None
         self.classes: List[str] = []
@@ -119,33 +119,26 @@ class ModelService:
             # 3. Buffer smoothing (temporal filtering)
             self.prediction_buffer.append(raw_sign)
             self.confidence_buffer.append(raw_confidence)
-
-            # Majority voting in buffer
-            counts: Dict[str, int] = {}
-            for s in self.prediction_buffer:
-                counts[s] = counts.get(s, 0) + 1
-            
-            # Most frequent sign in the recent window
-            majority_sign = max(counts, key=counts.get)
             smoothed_confidence = float(np.mean(self.confidence_buffer))
 
-            # Only accept if majority consensus exceeds half the window and confidence is sufficient
-            majority_count = counts[majority_sign]
-            is_stable = majority_count >= (len(self.prediction_buffer) // 2 + 1)
-            exceeds_threshold = smoothed_confidence >= confidence_threshold
-
-            is_valid = bool(is_stable and exceeds_threshold)
-            chosen_sign = majority_sign if is_valid else raw_sign
+            # Fast direct response if confidence is good, otherwise use buffer
+            is_valid = bool(raw_confidence >= confidence_threshold)
+            chosen_sign = raw_sign
             display_name = DISPLAY_NAMES.get(chosen_sign, chosen_sign.replace("_", " "))
 
             if not is_valid:
-                if smoothed_confidence < confidence_threshold:
-                    status = f"Low Confidence ({smoothed_confidence * 100:.1f}%)"
+                # Fallback to buffer majority if raw is slightly below threshold
+                if len(self.prediction_buffer) > 1 and smoothed_confidence >= (confidence_threshold * 0.9):
+                    majority_sign = max(set(self.prediction_buffer), key=list(self.prediction_buffer).count)
+                    chosen_sign = majority_sign
+                    display_name = DISPLAY_NAMES.get(chosen_sign, chosen_sign.replace("_", " "))
+                    is_valid = True
+                    status = f"Recognized ({smoothed_confidence * 100:.1f}%)"
                 else:
-                    status = "Stabilizing Gesture..."
-                display_name = "Sign not recognized"
+                    status = f"Low Confidence ({raw_confidence * 100:.1f}%)"
+                    display_name = "Sign not recognized"
             else:
-                status = f"Recognized ({smoothed_confidence * 100:.1f}%)"
+                status = f"Recognized ({raw_confidence * 100:.1f}%)"
 
             # Top 3 probabilities
             top_indices = np.argsort(probas)[::-1][:3]

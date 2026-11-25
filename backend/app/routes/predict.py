@@ -19,37 +19,35 @@ def predict_gesture(request: PredictRequest, db: Session = Depends(get_db)):
         confidence_threshold=request.confidence_threshold or 0.65
     )
 
-    # Persist log asynchronously / transactionally
-    try:
-        log = PredictionLog(
-            sign_name=result["sign"],
-            display_name=result["display_name"],
-            confidence=result["confidence"],
-            was_valid=result["is_valid"]
-        )
-        db.add(log)
-
-        if result["is_valid"]:
+    # Persist telemetry only for valid recognized signs to ensure ultra-fast sub-millisecond response
+    if result["is_valid"]:
+        try:
             stat = db.query(SignStatistic).filter(SignStatistic.sign_name == result["sign"]).first()
+            now = datetime.datetime.utcnow()
             if not stat:
                 stat = SignStatistic(
                     sign_name=result["sign"],
                     display_name=result["display_name"],
                     total_count=1,
                     successful_count=1,
-                    last_detected_at=datetime.datetime.utcnow()
+                    last_detected_at=now
                 )
                 db.add(stat)
-            else:
+                db.commit()
+            elif (now - stat.last_detected_at).total_seconds() > 1.2:
                 stat.total_count += 1
                 stat.successful_count += 1
-                stat.last_detected_at = datetime.datetime.utcnow()
-        
-        db.commit()
-    except Exception as e:
-        db.rollback()
-        # Non-fatal error for logging
-        print(f"[Predict Route] Warning logging prediction: {e}")
+                stat.last_detected_at = now
+                log = PredictionLog(
+                    sign_name=result["sign"],
+                    display_name=result["display_name"],
+                    confidence=result["confidence"],
+                    was_valid=True
+                )
+                db.add(log)
+                db.commit()
+        except Exception:
+            db.rollback()
 
     return result
 
