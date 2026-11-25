@@ -38,11 +38,29 @@ ARTIFACTS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "a
 if os.path.exists(ARTIFACTS_DIR):
     app.mount("/artifacts", StaticFiles(directory=ARTIFACTS_DIR), name="artifacts")
 
-# Mount frontend build if available for seamless full-stack deployment
+# Mount frontend build & static assets if available
 FRONTEND_DIST = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist"))
+PUBLIC_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "public"))
+
+# Mount signs directory
+signs_dir = os.path.join(FRONTEND_DIST, "signs") if os.path.exists(os.path.join(FRONTEND_DIST, "signs")) else os.path.join(PUBLIC_DIR, "signs")
+if os.path.exists(signs_dir):
+    app.mount("/signs", StaticFiles(directory=signs_dir), name="signs")
+
 if os.path.exists(FRONTEND_DIST):
-    app.mount("/assets", StaticFiles(directory=os.path.join(FRONTEND_DIST, "assets")), name="static_assets")
+    assets_dir = os.path.join(FRONTEND_DIST, "assets")
+    if os.path.exists(assets_dir):
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="static_assets")
+    
     from fastapi.responses import FileResponse
+
+    @app.get("/confusion_matrix.png")
+    def serve_cm():
+        return FileResponse(os.path.join(FRONTEND_DIST, "confusion_matrix.png"))
+
+    @app.get("/class_performance.png")
+    def serve_cp():
+        return FileResponse(os.path.join(FRONTEND_DIST, "class_performance.png"))
 
     @app.get("/")
     def serve_frontend_root():
