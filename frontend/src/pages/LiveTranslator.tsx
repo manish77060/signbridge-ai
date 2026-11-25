@@ -6,10 +6,7 @@ import {
 import { api } from '../services/api';
 import { PredictionResult, Landmark } from '../types';
 import { useSpeech } from '../hooks/useSpeech';
-
-// MediaPipe Hands types
-import { Hands, Results as MPResults } from '@mediapipe/hands';
-import { Camera as MPCamera } from '@mediapipe/camera_utils';
+import { getMediaPipe } from '../services/mediapipeLoader';
 
 export const LiveTranslator: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -42,8 +39,8 @@ export const LiveTranslator: React.FC = () => {
   } = useSpeech();
 
   // Internal tracking refs
-  const mpHandsRef = useRef<Hands | null>(null);
-  const mpCameraRef = useRef<MPCamera | null>(null);
+  const mpHandsRef = useRef<any>(null);
+  const mpCameraRef = useRef<any>(null);
   const lastInferenceTimeRef = useRef<number>(0);
   const frameCountRef = useRef<number>(0);
   const lastFpsUpdateRef = useRef<number>(Date.now());
@@ -54,7 +51,7 @@ export const LiveTranslator: React.FC = () => {
   }, [sentenceWords]);
 
   // Handle MediaPipe Landmark Results
-  const onResults = useCallback(async (results: MPResults) => {
+  const onResults = useCallback(async (results: any) => {
     // Calculate FPS
     frameCountRef.current += 1;
     const now = Date.now();
@@ -93,7 +90,7 @@ export const LiveTranslator: React.FC = () => {
         setIsModelInferencing(true);
 
         try {
-          const lms: Landmark[] = landmarks.map(lm => ({
+          const lms: Landmark[] = landmarks.map((lm: any) => ({
             x: lm.x,
             y: lm.y,
             z: lm.z,
@@ -198,9 +195,11 @@ export const LiveTranslator: React.FC = () => {
   const startCamera = async () => {
     setCameraError(null);
     try {
+      const { Hands: HandsConstructor, Camera: CameraConstructor } = await getMediaPipe();
+
       if (!mpHandsRef.current) {
-        const hands = new Hands({
-          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,
+        const hands = new HandsConstructor({
+          locateFile: (file: string) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,
         });
         hands.setOptions({
           maxNumHands: 1,
@@ -213,7 +212,7 @@ export const LiveTranslator: React.FC = () => {
       }
 
       if (videoRef.current) {
-        const camera = new MPCamera(videoRef.current, {
+        const camera = new CameraConstructor(videoRef.current, {
           onFrame: async () => {
             if (videoRef.current && mpHandsRef.current) {
               await mpHandsRef.current.send({ image: videoRef.current });

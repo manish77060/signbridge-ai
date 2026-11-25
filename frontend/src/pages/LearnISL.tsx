@@ -7,9 +7,7 @@ import confetti from 'canvas-confetti';
 import { api } from '../services/api';
 import { VocabularyItem, Landmark } from '../types';
 import { useSpeech } from '../hooks/useSpeech';
-
-import { Hands, Results as MPResults } from '@mediapipe/hands';
-import { Camera as MPCamera } from '@mediapipe/camera_utils';
+import { getMediaPipe } from '../services/mediapipeLoader';
 
 export const LearnISL: React.FC = () => {
   const [vocabulary, setVocabulary] = useState<VocabularyItem[]>([]);
@@ -28,8 +26,8 @@ export const LearnISL: React.FC = () => {
   // Practice Camera Refs
   const practiceVideoRef = useRef<HTMLVideoElement | null>(null);
   const practiceCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const mpHandsRef = useRef<Hands | null>(null);
-  const mpCameraRef = useRef<MPCamera | null>(null);
+  const mpHandsRef = useRef<any>(null);
+  const mpCameraRef = useRef<any>(null);
   const successTimerRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
 
@@ -94,9 +92,11 @@ export const LearnISL: React.FC = () => {
 
   const initPracticeCamera = async (targetSignName: string) => {
     try {
+      const { Hands: HandsConstructor, Camera: CameraConstructor } = await getMediaPipe();
+
       if (!mpHandsRef.current) {
-        const hands = new Hands({
-          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,
+        const hands = new HandsConstructor({
+          locateFile: (file: string) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,
         });
         hands.setOptions({
           maxNumHands: 1,
@@ -104,12 +104,12 @@ export const LearnISL: React.FC = () => {
           minDetectionConfidence: 0.6,
           minTrackingConfidence: 0.6,
         });
-        hands.onResults((results) => onPracticeResults(results, targetSignName));
+        hands.onResults((results: any) => onPracticeResults(results, targetSignName));
         mpHandsRef.current = hands;
       }
 
       if (practiceVideoRef.current) {
-        const camera = new MPCamera(practiceVideoRef.current, {
+        const camera = new CameraConstructor(practiceVideoRef.current, {
           onFrame: async () => {
             if (practiceVideoRef.current && mpHandsRef.current) {
               await mpHandsRef.current.send({ image: practiceVideoRef.current });
@@ -127,7 +127,7 @@ export const LearnISL: React.FC = () => {
     }
   };
 
-  const onPracticeResults = async (results: MPResults, targetSign: string) => {
+  const onPracticeResults = async (results: any, targetSign: string) => {
     const canvas = practiceCanvasRef.current;
     const video = practiceVideoRef.current;
     if (!canvas || !video) return;
@@ -158,7 +158,7 @@ export const LearnISL: React.FC = () => {
       const now = Date.now();
       if (now - lastTimeRef.current >= 80) {
         lastTimeRef.current = now;
-        const lms: Landmark[] = landmarks.map(lm => ({ x: lm.x, y: lm.y, z: lm.z }));
+        const lms: Landmark[] = landmarks.map((lm: any) => ({ x: lm.x, y: lm.y, z: lm.z }));
         
         try {
           const res = await api.predict(lms, 0.55);
