@@ -448,16 +448,29 @@ export const LiveTranslator: React.FC = () => {
               ) : null}
             </div>
 
-            {/* Recognized Word */}
-            <div className="my-4">
-              <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white flex items-center space-x-2">
-                <span>{prediction?.display_name || 'Awaiting Gesture...'}</span>
+            {/* Recognized Word & Hand Visual Image */}
+            <div className="my-4 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white flex items-center space-x-2">
+                  <span>{prediction?.display_name || 'Awaiting Gesture...'}</span>
+                </div>
+                <p className={`text-xs mt-1.5 font-medium ${
+                  prediction?.is_valid ? 'text-teal-400' : 'text-slate-400'
+                }`}>
+                  {prediction?.status || 'Start camera and present an ISL hand sign'}
+                </p>
               </div>
-              <p className={`text-xs mt-1.5 font-medium ${
-                prediction?.is_valid ? 'text-teal-400' : 'text-slate-400'
-              }`}>
-                {prediction?.status || 'Start camera and present an ISL hand sign'}
-              </p>
+
+              {/* Hand Visual Avatar */}
+              {prediction?.sign && prediction.sign !== 'NO_HAND' && prediction.sign !== 'UNKNOWN' && prediction.sign !== 'ERROR' && (
+                <div className="w-16 h-16 rounded-xl bg-slate-950 border border-teal-500/30 overflow-hidden p-1 flex-shrink-0 shadow-lg shadow-teal-500/10 flex items-center justify-center">
+                  <img
+                    src={`/signs/${prediction.sign.toLowerCase()}.svg`}
+                    alt={prediction.display_name}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Confidence Bar */}
