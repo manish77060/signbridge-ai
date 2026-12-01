@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 from fastapi.testclient import TestClient
 from backend.app.database import normalize_database_url, DEFAULT_SQLITE_URL
 from backend.app.main import app
+from backend.training.generate_isl_dataset import get_base_hand_posture
 
 
 client = TestClient(app)
@@ -34,3 +35,24 @@ def test_spa_and_api_routing():
 
     cm_res = client.get("/confusion_matrix.png")
     assert cm_res.status_code == 200
+
+
+def test_predict_returns_xai_feature_telemetry():
+    coords = get_base_hand_posture("Namaste_Hello")
+    lms = [{"x": float(c[0]), "y": float(c[1]), "z": float(c[2])} for c in coords]
+
+    res = client.post("/api/predict", json={
+        "landmarks": lms,
+        "handedness": "Right",
+        "confidence_threshold": 0.45,
+    })
+    assert res.status_code == 200
+    data = res.json()
+    assert data["is_valid"] is True
+    telemetry = data["feature_telemetry"]
+    assert telemetry is not None
+    assert telemetry["feature_dim"] == 79
+    assert set(telemetry["finger_extensions"].keys()) == {"Thumb", "Index", "Middle", "Ring", "Pinky"}
+    assert "hand_openness" in telemetry
+    assert "thumb_index_pinch" in telemetry
+    assert "thumb_pinky_span" in telemetry

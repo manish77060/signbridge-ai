@@ -37,13 +37,19 @@ export function useSpeech() {
     };
   }, []);
 
-  const speak = useCallback((text: string) => {
+  const speak = useCallback((text: string, langOverride?: 'en' | 'hi') => {
     if (!isSupported || !text.trim()) return;
 
     window.speechSynthesis.cancel(); // Stop any previous speech
 
     const utterance = new SpeechSynthesisUtterance(text);
-    if (selectedVoice) {
+    if (langOverride === 'hi') {
+      const hindiVoice = voices.find(v => v.lang.toLowerCase().startsWith('hi'));
+      if (hindiVoice) {
+        utterance.voice = hindiVoice;
+      }
+      utterance.lang = 'hi-IN';
+    } else if (selectedVoice) {
       utterance.voice = selectedVoice;
     }
     utterance.rate = rate;
@@ -66,7 +72,7 @@ export function useSpeech() {
     };
 
     window.speechSynthesis.speak(utterance);
-  }, [isSupported, selectedVoice, rate, pitch]);
+  }, [isSupported, voices, selectedVoice, rate, pitch]);
 
   const pause = useCallback(() => {
     if (!isSupported) return;

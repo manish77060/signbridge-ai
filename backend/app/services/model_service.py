@@ -147,6 +147,21 @@ class ModelService:
                 for i in top_indices
             }
 
+            # Explainable AI telemetry directly from the 79-D feature vector
+            feature_telemetry = {
+                "feature_dim": int(feat_vector.shape[1]),
+                "finger_extensions": {
+                    "Thumb": round(float(feat_vector[0, 73]), 3),
+                    "Index": round(float(feat_vector[0, 74]), 3),
+                    "Middle": round(float(feat_vector[0, 75]), 3),
+                    "Ring": round(float(feat_vector[0, 76]), 3),
+                    "Pinky": round(float(feat_vector[0, 77]), 3),
+                },
+                "hand_openness": round(float(feat_vector[0, 78]), 3),
+                "thumb_index_pinch": round(float(feat_vector[0, 68]), 3),
+                "thumb_pinky_span": round(float(feat_vector[0, 72]), 3),
+            }
+
             latency_ms = (time.time() - t0) * 1000.0
 
             return {
@@ -156,7 +171,8 @@ class ModelService:
                 "is_valid": is_valid,
                 "status": status,
                 "probabilities": prob_dict,
-                "latency_ms": round(latency_ms, 2)
+                "latency_ms": round(latency_ms, 2),
+                "feature_telemetry": feature_telemetry,
             }
 
         except Exception as e:

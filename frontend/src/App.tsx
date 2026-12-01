@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { LiveTranslator } from './pages/LiveTranslator';
@@ -10,6 +10,7 @@ import { api } from './services/api';
 export function App() {
   const [activeTab, setActiveTab] = useState<'translate' | 'learn' | 'analytics' | 'about'>('translate');
   const [backendHealthy, setBackendHealthy] = useState<boolean>(false);
+  const [backendChecking, setBackendChecking] = useState<boolean>(true);
   const [modelAccuracy, setModelAccuracy] = useState<number>(0.9754);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const saved = localStorage.getItem('signbridge_theme');
@@ -30,24 +31,33 @@ export function App() {
   };
 
   useEffect(() => {
+    let active = true;
+
     const checkStatus = async () => {
       try {
         const health = await api.checkHealth();
+        if (!active) return;
         setBackendHealthy(health.model_loaded);
+        setBackendChecking(false);
 
         const info = await api.getModelInfo();
-        if (info.test_accuracy) {
+        if (active && info.test_accuracy) {
           setModelAccuracy(info.test_accuracy);
         }
       } catch (err) {
+        if (!active) return;
         setBackendHealthy(false);
+        setBackendChecking(false);
       }
     };
 
     checkStatus();
-    const interval = setInterval(checkStatus, 10000);
-    return () => clearInterval(interval);
-  }, []);
+    const interval = setInterval(checkStatus, backendHealthy ? 240000 : 8000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [backendHealthy]);
 
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'} flex flex-col font-sans selection:bg-teal-500 selection:text-white transition-colors duration-200`}>
@@ -59,6 +69,12 @@ export function App() {
         theme={theme}
         toggleTheme={toggleTheme}
       />
+
+      {!backendHealthy && !backendChecking && (
+        <div className="bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 text-xs py-2 px-4 text-center">
+          Waking AI inference engine on Render... First load after inactivity takes ~30 seconds, then predictions run in ~12 ms.
+        </div>
+      )}
 
       <main className="flex-1">
         {activeTab === 'translate' && <LiveTranslator />}

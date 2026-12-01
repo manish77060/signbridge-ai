@@ -1,65 +1,50 @@
 # SignBridge AI – AI Impact Expo 2026 Demonstration Guide
-**Venue:** Galgotias University, AI Impact Expo 2026  
-**Department:** Department of Artificial Intelligence & Machine Learning  
+**Venue:** Galgotias University, AI-1st Floor Corridor (02 Dec 2026, 10:00 AM onwards)  
+**Theme:** Innovation, Evaluation & Excellence  
+**Department:** School of Artificial Intelligence (AI & ML)  
 **Presenting Team:** Manmohan Singh, Manish Yadav, Priyanshu Pandey, Shweta Priya  
 
 ---
 
-## 1. Pre-Demonstration Checklist
+## 1. Pre-Demonstration Checklist (9:30 AM)
 
-1. Connect laptop to standard power and verify built-in or external webcam is functional.
-2. Launch the backend server:
+1. Open the deployed HTTPS URL in Google Chrome or Microsoft Edge:
+   - Live HTTPS URL: `https://signbridge-ai-rmtt.onrender.com`
+2. **Keep an offline/WiFi backup tab ready** in case corridor WiFi fluctuates:
    ```bash
-   python3 -m uvicorn backend.app.main:app --port 8000
+   ./start.sh
    ```
-3. Open your browser (Google Chrome or Microsoft Edge recommended for best Web Speech & MediaPipe support) at:
-   ```
-   http://localhost:8000
-   ```
-   *(or `http://localhost:3000` if running Vite development server)*
-4. Verify the top-right status pill shows **"AI Engine Ready"** with a pulsing green indicator and test accuracy `97.5%`.
+   Open `http://localhost:8000` in a second tab.
+3. Verify the top-right status pill shows **"AI Engine Ready"** with a pulsing green dot and test accuracy `97.5%`.
+4. Confirm speaker volume is unmuted so Auto-Speak & Chime tones are clearly audible.
 
 ---
 
-## 2. Step-by-Step Expo Judging Walkthrough
+## 2. Step-by-Step Expo Judging Walkthrough (5–6 Minutes)
 
-### Step 1: Introduction & Problem Statement (1 Minute)
-- **Speaker:** Introduce the project and team members.
+### Step 1: Hook & Problem Statement (45 Seconds)
 - **Narrative:**
-  > "Distinguished judges, over 63 million people in India live with severe hearing impairment, yet less than 1% of the population understands Indian Sign Language (ISL). SignBridge AI is a real-time, zero-hardware-cost ISL translation system designed to bridge this accessibility divide using modern edge computer vision and ensemble machine learning."
+  > "Distinguished judges, over 63 million people in India have significant hearing loss, yet less than 1% of hearing citizens understand Indian Sign Language (ISL). Most prototypes only go one way. SignBridge AI is a real-time, zero-hardware-cost **bidirectional** ISL translation system aligned with SDGs 4, 8, 9, and 17."
 
-### Step 2: Live Sign Translator Demonstration (2–3 Minutes)
-1. Click **"Start Camera"** on the Live Translator page and allow camera permissions.
-2. Position your hand comfortably in front of the lens. Point out:
-   - The cyan/teal 21-joint skeleton rendering at 60 FPS directly on the webcam canvas.
-   - The low latency badge (~12 ms server inference).
-3. Demonstrate 3–4 distinctive ISL gestures:
-   - **Namaste / Hello:** Hold open flat hand upright. Show the recognized word appear and the confidence meter jump to > 95%.
-   - Click **"Add Word to Sentence"** (or point out Auto-Add if enabled).
-   - **Good / Super:** Form a thumbs-up fist. Add to sentence.
-   - **Thank You:** Touch fingertips to chin/lips and move forward. Add to sentence.
-4. Show low-confidence handling: Turn your hand into an arbitrary random shape or partially off-screen. Show that the system safely outputs **"Sign not recognized"** rather than hallucinating an incorrect word.
-5. Click **"Speak Sentence"**: Listen to the browser synthesize the assembled sentence aloud via the Web Speech API. Adjust voice or speed on the fly.
+### Step 2: Live Sign Translator + Bilingual + XAI Proof (2 Minutes)
+1. Click **"Start Camera"** and allow webcam permissions.
+2. Point out the 60 FPS 21-joint hand skeleton and the live `ML ~12ms` + `RTT` latency badges.
+3. Demonstrate **Namaste / Hello**, **Good / Super**, **Peace**, or **Water**:
+   - Point out the **Live XAI 79-D Geometry** card: curl one finger and show the exact finger extension ratio dropping live and shifting the Random Forest probabilities — proving **zero fake AI**.
+   - Toggle **English ↔ हिन्दी** at the top right to speak and display sentences in both English and Hindi (e.g. `Water + Please` → *"Please give me some water."* / *"कृपया मुझे थोड़ा पानी दें।"*).
+4. Show negative/noise safety: make an arbitrary shape and show the system safely displays **"Sign not recognized"** rather than hallucinating.
 
-### Step 3: Interactive Practice Mode – "Learn ISL" (2 Minutes)
-1. Switch to the **"Learn ISL"** tab.
-2. Filter gestures by categories (e.g. *Greetings, Responses, Needs*).
-3. Select a gesture (e.g., **"Water"** or **"Peace"**).
-4. Click **"Start Interactive Practice"**.
-5. Perform the sign in front of the practice camera. As you hold the sign steadily with > 70% confidence for 1 second, the celebration confetti will trigger and award the **"Gesture Mastered!"** badge.
-6. Emphasize to the judges:
-   > "This turns SignBridge AI from just a passive translator into an active assistive educational tool for students, hospitals, and public service centers."
+### Step 3: Two-Way Communication Bridge — The "Aha!" Moment (1 Minute)
+1. Scroll to **"Hearing → Deaf: Reply in ISL Gestures"** on the same screen.
+2. Click **"Speak Reply"** (or click **"Welcome & Offer Water"** preset: *"Namaste, please take water"*).
+3. Show the step-by-step animated `HandVisual` sequence playing back visually for the Deaf user — proving true **two-way communication**.
 
-### Step 4: Academic Rigor & Model Evaluation (1–2 Minutes)
-1. Switch to the **"Analytics & Model"** tab.
-2. Point out:
-   - Real-time SQLite telemetry: live prediction count, valid vs filtered gestures.
-   - **Held-out Test Set Accuracy: 97.54%** on unseen Signer 5.
-   - Click on the **Confusion Matrix** to expand the high-resolution heatmap.
-   - Highlight the **Per-Class F1-Score chart**, demonstrating consistent > 96% performance across all 15 classes.
-3. Conclude with:
-   > "Unlike projects that report high accuracy by randomly splitting contiguous video frames, our dataset was strictly partitioned by Signer ID. The 97.54% score is genuine, reproducible, and verifiable on an unseen human subject."
+### Step 4: Interactive "Learn ISL" With a Judge (1–2 Minutes)
+1. Switch to **"Learn ISL"** and invite a judge to try **Peace** or **Good** in front of the camera.
+2. Watch the **Hold Stability (0.9s)** progress bar fill up to 100%, triggering the confetti celebration, chime, and **"Gesture Mastered!"** badge.
 
-### Step 5: About & Q&A (1 Minute)
-1. Navigate to **"About & Team"** to show full Galgotias University credits, team roles, system architecture, and technical honesty regarding limitations (isolated signs vs continuous grammar).
-2. Invite judges to test a sign on camera themselves!
+### Step 5: Academic Evaluation Rigor & About (1 Minute)
+1. Switch to **"Analytics & Model"**:
+   - Explain the **Signer-ID split** (`Signers 1–3` train, `Signer 4` val, **`Signer 5` completely unseen → `97.54%` accuracy**), avoiding video-frame leakage.
+   - Expand the **Confusion Matrix** and **Per-Class F1-Score** charts.
+2. Finish on **"About & Team"** showing SDG alignment, architecture, and honest engineering limitations.

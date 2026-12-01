@@ -1,5 +1,5 @@
 from typing import List, Dict, Optional, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 class LandmarkPoint(BaseModel):
     x: float = Field(..., description="Normalized X coordinate (0.0 to 1.0)")
@@ -23,6 +23,10 @@ class PredictResponse(BaseModel):
     status: str = Field(..., description="Status message e.g. 'Recognized', 'Low Confidence', 'No Hand Detected'")
     probabilities: Dict[str, float] = Field(default_factory=dict, description="Top class probabilities")
     latency_ms: float = Field(..., description="Backend inference time in milliseconds")
+    feature_telemetry: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description="Explainable AI telemetry extracted from the 79-D geometric vector"
+    )
 
 class VocabularyItem(BaseModel):
     id: str
@@ -59,6 +63,8 @@ class HistoryCreate(BaseModel):
     sentence_context: Optional[str] = None
 
 class HistoryItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     sign_name: str
     display_name: str
@@ -66,9 +72,6 @@ class HistoryItem(BaseModel):
     was_valid: bool
     sentence_context: Optional[str] = None
     created_at: str
-
-    class Config:
-        from_attributes = True
 
 class AnalyticsResponse(BaseModel):
     total_predictions: int

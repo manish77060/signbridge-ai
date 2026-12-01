@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Search, BookOpen, CheckCircle, Sparkles, Camera, 
-  ArrowRight, Award, HelpCircle, Filter, Volume2 
+import {
+  Search, CheckCircle, Sparkles, Camera,
+  ArrowRight, Award, Volume2
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { api } from '../services/api';
@@ -10,6 +10,10 @@ import { useSpeech } from '../hooks/useSpeech';
 import { getMediaPipe } from '../services/mediapipeLoader';
 import { HandVisual } from '../components/HandVisual';
 import { playRecognitionSound, getSpokenTextForSign } from '../services/sound';
+import { drawHandSkeleton } from '../utils/handDrawing';
+import { getMetaForSign } from '../utils/islLanguage';
+
+const HOLD_DURATION_MS = 900;
 
 export const LearnISL: React.FC = () => {
   const [vocabulary, setVocabulary] = useState<VocabularyItem[]>([]);
@@ -22,6 +26,7 @@ export const LearnISL: React.FC = () => {
   const [isPracticing, setIsPracticing] = useState<boolean>(false);
   const [practiceSuccess, setPracticeSuccess] = useState<boolean>(false);
   const [practiceConfidence, setPracticeConfidence] = useState<number>(0);
+  const [holdProgress, setHoldProgress] = useState<number>(0);
   const [practiceFeedback, setPracticeFeedback] = useState<string>('Present the sign to the camera');
   const [masteredSigns, setMasteredSigns] = useState<Set<string>>(new Set());
 
@@ -30,10 +35,18 @@ export const LearnISL: React.FC = () => {
   const practiceCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const mpHandsRef = useRef<any>(null);
   const mpCameraRef = useRef<any>(null);
-  const successTimerRef = useRef<number>(0);
+  const holdStartRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
+  const isInferencingRef = useRef<boolean>(false);
+  const targetSignRef = useRef<string>('');
+  const targetDisplayRef = useRef<string>('');
+  const practiceSuccessRef = useRef<boolean>(false);
 
   const { speak } = useSpeech();
+  const speakRef = useRef(speak);
+  useEffect(() => {
+    speakRef.current = speak;
+  }, [speak]);
 
   useEffect(() => {
     api.getVocabulary()
@@ -67,15 +80,23 @@ export const LearnISL: React.FC = () => {
   // Start Practice Mode with live camera
   const startPractice = (sign: VocabularyItem) => {
     setSelectedSign(sign);
+    targetSignRef.current = sign.sign_name;
+    targetDisplayRef.current = sign.display_name;
+    practiceSuccessRef.current = false;
+    holdStartRef.current = 0;
+    lastTimeRef.current = 0;
+    isInferencingRef.current = false;
+
     setIsPracticing(true);
     setPracticeSuccess(false);
     setPracticeConfidence(0);
+    setHoldProgress(0);
     setPracticeFeedback(`Show '${sign.display_name}' gesture`);
-    successTimerRef.current = 0;
+    api.resetSmoothing();
 
     // Small delay to ensure DOM video element is mounted
     setTimeout(() => {
-      initPracticeCamera(sign.sign_name);
+      initPracticeCamera();
     }, 100);
   };
 
@@ -89,10 +110,21 @@ export const LearnISL: React.FC = () => {
       stream.getTracks().forEach(t => t.stop());
       practiceVideoRef.current.srcObject = null;
     }
+    holdStartRef.current = 0;
+    practiceSuccessRef.current = false;
+    isInferencingRef.current = false;
     setIsPracticing(false);
+    setHoldProgress(0);
+    api.resetSmoothing();
   };
 
-  const initPracticeCamera = async (targetSignName: string) => {
+  useEffect(() => {
+    return () => {
+      stopPractice();
+    };
+  }, []);
+
+  const initPracticeCamera = async () => {
     try {
       const { Hands: HandsConstructor, Camera: CameraConstructor } = await getMediaPipe();
 
@@ -106,11 +138,11 @@ export const LearnISL: React.FC = () => {
           minDetectionConfidence: 0.5,
           minTrackingConfidence: 0.5,
         });
-        hands.onResults((results: any) => onPracticeResults(results, targetSignName));
+        hands.onResults((results: any) => onPracticeResults(results));
         mpHandsRef.current = hands;
       }
 
-      if (practiceVideoRef.current) {
+      if (practiceVideoRef.current && !mpCameraRef.current) {
         const camera = new CameraConstructor(practiceVideoRef.current, {
           onFrame: async () => {
             if (practiceVideoRef.current && mpHandsRef.current) {
@@ -129,7 +161,7 @@ export const LearnISL: React.FC = () => {
     }
   };
 
-  const onPracticeResults = async (results: any, targetSign: string) => {
+  const onPracticeResults = async (results: any) => {
     const canvas = practiceCanvasRef.current;
     const video = practiceVideoRef.current;
     if (!canvas || !video) return;
@@ -146,59 +178,71 @@ export const LearnISL: React.FC = () => {
 
     if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
       const landmarks = results.multiHandLandmarks[0];
-
-      // Draw simple skeleton
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#2dd4bf';
-      for (const p of landmarks) {
-        ctx.beginPath();
-        ctx.arc(p.x * canvas.width, p.y * canvas.height, 3, 0, 2 * Math.PI);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fill();
-      }
+      drawHandSkeleton(ctx, landmarks, canvas.width, canvas.height);
 
       const now = Date.now();
-      if (now - lastTimeRef.current >= 80) {
+      if (now - lastTimeRef.current >= 100 && !isInferencingRef.current) {
         lastTimeRef.current = now;
+        isInferencingRef.current = true;
         const lms: Landmark[] = landmarks.map((lm: any) => ({ x: lm.x, y: lm.y, z: lm.z }));
-        
-        try {
-          const res = await api.predict(lms, 0.55);
-          
-          if (res.sign === targetSign && res.confidence >= 0.70) {
-            setPracticeConfidence(res.confidence);
-            setPracticeFeedback(`Great! Holding '${res.display_name}'...`);
-            successTimerRef.current += (now - lastTimeRef.current);
+        const targetSign = targetSignRef.current;
+        const targetDisplay = targetDisplayRef.current;
 
-            if (successTimerRef.current >= 900 && !practiceSuccess) {
-              setPracticeSuccess(true);
-              setPracticeFeedback('Sign Mastered! Excellent form!');
-              setMasteredSigns(prev => new Set([...prev, targetSign]));
-              playRecognitionSound('success');
-              speak(`${getSpokenTextForSign(selectedSign?.display_name || targetSign)}! Mastered!`);
-              confetti({
-                particleCount: 80,
-                spread: 70,
-                origin: { y: 0.6 }
-              });
+        try {
+          const res = await api.predict(lms, 0.50);
+
+          if (res.sign === targetSign && res.confidence >= 0.65) {
+            setPracticeConfidence(res.confidence);
+
+            if (!practiceSuccessRef.current) {
+              if (holdStartRef.current === 0) {
+                holdStartRef.current = Date.now();
+              }
+              const elapsed = Date.now() - holdStartRef.current;
+              const pct = Math.min(100, Math.round((elapsed / HOLD_DURATION_MS) * 100));
+              setHoldProgress(pct);
+              setPracticeFeedback(`Great! Hold '${res.display_name}' steady (${pct}%)...`);
+
+              if (elapsed >= HOLD_DURATION_MS) {
+                practiceSuccessRef.current = true;
+                setPracticeSuccess(true);
+                setHoldProgress(100);
+                setPracticeFeedback('Sign Mastered! Excellent form!');
+                setMasteredSigns(prev => new Set([...prev, targetSign]));
+                playRecognitionSound('success');
+                speakRef.current(`${getSpokenTextForSign(targetDisplay || targetSign)}! Mastered!`);
+                confetti({
+                  particleCount: 85,
+                  spread: 70,
+                  origin: { y: 0.6 }
+                });
+              }
             }
           } else {
-            successTimerRef.current = 0;
+            holdStartRef.current = 0;
+            if (!practiceSuccessRef.current) {
+              setHoldProgress(0);
+            }
             setPracticeConfidence(res.confidence);
             if (res.is_valid) {
-              setPracticeFeedback(`Detected '${res.display_name}'. Adjust posture for '${targetSign}'.`);
+              setPracticeFeedback(`Detected '${res.display_name}'. Adjust posture for '${targetDisplay}'.`);
             } else {
               setPracticeFeedback('Refine hand orientation towards camera.');
             }
           }
         } catch (err) {
           console.error(err);
+        } finally {
+          isInferencingRef.current = false;
         }
       }
     } else {
+      holdStartRef.current = 0;
+      if (!practiceSuccessRef.current) {
+        setHoldProgress(0);
+      }
       setPracticeFeedback('No hand detected. Position your hand in frame.');
       setPracticeConfidence(0);
-      successTimerRef.current = 0;
     }
   };
 
@@ -273,6 +317,7 @@ export const LearnISL: React.FC = () => {
           {filteredVocab.map((item) => {
             const isSelected = selectedSign?.id === item.id;
             const isMastered = masteredSigns.has(item.sign_name);
+            const meta = getMetaForSign(item.sign_name);
 
             return (
               <div
@@ -295,6 +340,12 @@ export const LearnISL: React.FC = () => {
                   <span>{item.category}</span>
                   <span>•</span>
                   <span className="text-slate-500 dark:text-slate-400">{item.difficulty}</span>
+                  {meta && (
+                    <>
+                      <span>•</span>
+                      <span className="text-slate-600 dark:text-slate-300">{meta.hindiText}</span>
+                    </>
+                  )}
                 </div>
 
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">{item.display_name}</h3>
@@ -349,9 +400,16 @@ export const LearnISL: React.FC = () => {
                     </button>
                   </div>
 
-                  <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">
-                    {selectedSign.display_name}
-                  </h2>
+                  <div className="flex items-baseline justify-between gap-2 mb-1">
+                    <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                      {selectedSign.display_name}
+                    </h2>
+                    {getMetaForSign(selectedSign.sign_name) && (
+                      <span className="text-base font-semibold text-teal-700 dark:text-teal-300">
+                        {getMetaForSign(selectedSign.sign_name)!.hindiText}
+                      </span>
+                    )}
+                  </div>
                   <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400 mb-4">
                     <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300">{selectedSign.category}</span>
                     <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300">{selectedSign.difficulty}</span>
@@ -409,9 +467,24 @@ export const LearnISL: React.FC = () => {
                     </button>
                   </div>
 
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                    Target: {selectedSign.display_name}
-                  </h3>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                      Target: {selectedSign.display_name}
+                    </h3>
+                    {vocabulary.length > 1 && (
+                      <button
+                        onClick={() => {
+                          const idx = vocabulary.findIndex(v => v.sign_name === selectedSign.sign_name);
+                          const next = vocabulary[(idx + 1) % vocabulary.length];
+                          startPractice(next);
+                        }}
+                        className="inline-flex items-center space-x-1 text-[11px] font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/30 px-2.5 py-1 rounded-lg hover:bg-teal-100 dark:hover:bg-teal-500/25 transition-colors"
+                      >
+                        <span>Next Sign</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
 
                   {/* Practice Video Feed */}
                   <div className="relative aspect-[4/3] bg-slate-950 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-800 mb-4 shadow-sm">
@@ -426,18 +499,38 @@ export const LearnISL: React.FC = () => {
                       className="absolute inset-0 w-full h-full object-cover transform -scale-x-100 pointer-events-none"
                     />
 
+                    {/* Corner reference guide */}
+                    {!practiceSuccess && (
+                      <div className="absolute bottom-2.5 right-2.5 w-20 h-16 rounded-lg overflow-hidden border border-teal-400/50 bg-white/90 dark:bg-slate-900/90 shadow-md pointer-events-none">
+                        <HandVisual signName={selectedSign.sign_name} className="w-full h-full border-0" showEmoji={false} />
+                      </div>
+                    )}
+
                     {practiceSuccess && (
-                      <div className="absolute inset-0 bg-teal-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center">
+                      <div className="absolute inset-0 bg-teal-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center">
                         <Award className="w-12 h-12 text-amber-400 mb-2 animate-bounce" />
                         <h4 className="text-lg font-bold text-white mb-1">Gesture Mastered!</h4>
-                        <p className="text-xs text-teal-200">
+                        <p className="text-xs text-teal-200 mb-4">
                           You performed the {selectedSign.display_name} sign with excellent form.
                         </p>
+                        {vocabulary.length > 1 && (
+                          <button
+                            onClick={() => {
+                              const idx = vocabulary.findIndex(v => v.sign_name === selectedSign.sign_name);
+                              const next = vocabulary[(idx + 1) % vocabulary.length];
+                              startPractice(next);
+                            }}
+                            className="inline-flex items-center space-x-1.5 bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg shadow-md transition-colors"
+                          >
+                            <span>Practice Next Sign</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
 
-                  {/* Real-time Feedback & Accuracy Meter */}
+                  {/* Real-time Feedback, Hold Stability & Accuracy Meter */}
                   <div className="space-y-3">
                     <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-center font-medium text-slate-800 dark:text-slate-300 shadow-2xs">
                       {practiceFeedback}
@@ -458,11 +551,29 @@ export const LearnISL: React.FC = () => {
                       </div>
                     </div>
 
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-500 dark:text-slate-400">Hold Stability (0.9s)</span>
+                        <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold">
+                          {holdProgress}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                        <div
+                          className="bg-gradient-to-r from-teal-500 to-emerald-500 h-full rounded-full transition-all duration-100"
+                          style={{ width: `${holdProgress}%` }}
+                        />
+                      </div>
+                    </div>
+
                     <div className="flex space-x-2 pt-2">
                       <button
                         onClick={() => {
+                          practiceSuccessRef.current = false;
+                          holdStartRef.current = 0;
                           setPracticeSuccess(false);
-                          successTimerRef.current = 0;
+                          setHoldProgress(0);
+                          setPracticeFeedback(`Show '${selectedSign.display_name}' gesture`);
                         }}
                         className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs py-2 rounded-lg font-medium transition-colors"
                       >

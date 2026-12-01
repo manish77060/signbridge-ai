@@ -5,6 +5,14 @@ export interface Landmark {
   visibility?: number;
 }
 
+export interface FeatureTelemetry {
+  feature_dim: number;
+  finger_extensions: Record<'Thumb' | 'Index' | 'Middle' | 'Ring' | 'Pinky', number>;
+  hand_openness: number;
+  thumb_index_pinch: number;
+  thumb_pinky_span: number;
+}
+
 export interface PredictionResult {
   sign: string;
   display_name: string;
@@ -13,6 +21,7 @@ export interface PredictionResult {
   status: string;
   probabilities: Record<string, number>;
   latency_ms: number;
+  feature_telemetry?: FeatureTelemetry | null;
 }
 
 export interface VocabularyItem {
