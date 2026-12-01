@@ -1,4 +1,4 @@
-import { PredictionResult, VocabularyItem, ModelInfo, AnalyticsData, HistoryItem, Landmark, CivicGrievanceData, SampleScenario } from '../types';
+import { PredictionResult, VocabularyItem, ModelInfo, AnalyticsData, HistoryItem, Landmark } from '../types';
 
 const API_BASE = '/api';
 
@@ -67,43 +67,5 @@ export const api = {
   async clearHistory(): Promise<void> {
     await fetch(`${API_BASE}/history`, { method: 'DELETE' });
   },
-
-  async parseVoiceTranscript(transcript: string, language_code: string = 'hi-IN'): Promise<CivicGrievanceData> {
-    const res = await fetch(`${API_BASE}/civic/parse-voice`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ transcript, language_code }),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ detail: res.statusText }));
-      throw new Error(err.detail || 'Failed to parse voice');
-    }
-    return res.json();
-  },
-
-  async submitCivicGrievance(data: CivicGrievanceData): Promise<{ status: string; ticket_id: string; message: string; record: CivicGrievanceData }> {
-    const res = await fetch(`${API_BASE}/civic/submit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ detail: res.statusText }));
-      throw new Error(err.detail || 'Failed to submit grievance');
-    }
-    return res.json();
-  },
-
-  async getCivicTickets(): Promise<CivicGrievanceData[]> {
-    const res = await fetch(`${API_BASE}/civic/tickets`);
-    if (!res.ok) throw new Error(`Failed to fetch tickets: ${res.statusText}`);
-    return res.json();
-  },
-
-  async getCivicSamples(): Promise<SampleScenario[]> {
-    const res = await fetch(`${API_BASE}/civic/samples`);
-    if (!res.ok) throw new Error(`Failed to fetch samples: ${res.statusText}`);
-    return res.json();
-  }
 };
 

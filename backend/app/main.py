@@ -4,15 +4,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from backend.app.database import engine, Base
-from backend.app.routes import health, predict, vocabulary, analytics, history, civic
+from backend.app.routes import health, predict, vocabulary, analytics, history
 
 # Initialize database schema
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="SignBridge AI & Jan-Awaaz – Voice-First & ISL Systems",
-    description="Real-Time Indian Sign Language & Voice-First Civic Grievance System for India.",
-    version="2.0.0",
+    title="SignBridge AI – Real-Time ISL Recognition System",
+    description="Real-Time Indian Sign Language (ISL) Recognition and Translation REST API for AI Impact Expo 2026, Galgotias University.",
+    version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc"
 )
@@ -32,7 +32,6 @@ app.add_middleware(
 
 # Include API Routers
 app.include_router(health.router, prefix="/api")
-app.include_router(civic.router, prefix="/api")
 app.include_router(predict.router, prefix="/api")
 app.include_router(vocabulary.router, prefix="/api")
 app.include_router(analytics.router, prefix="/api")

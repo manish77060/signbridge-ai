@@ -34,19 +34,3 @@ def test_spa_and_api_routing():
 
     cm_res = client.get("/confusion_matrix.png")
     assert cm_res.status_code == 200
-
-
-def test_civic_parse_and_samples():
-    samples_res = client.get("/api/civic/samples")
-    assert samples_res.status_code == 200
-    samples = samples_res.json()
-    assert len(samples) >= 1
-
-    parse_res = client.post("/api/civic/parse-voice", json={
-        "transcript": "Sector 62 Noida me bijli ka transformer kharab hai, mera naam Manish hai",
-        "language_code": "hi-IN",
-    })
-    assert parse_res.status_code == 200
-    data = parse_res.json()
-    assert data["department"] == "Electricity & Power Board"
-    assert "ticket_id" in data

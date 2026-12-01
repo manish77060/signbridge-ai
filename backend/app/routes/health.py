@@ -18,7 +18,7 @@ def check_health(db: Session = Depends(get_db)):
     return {
         "status": "healthy" if (model_service.is_loaded and db_ok) else "degraded",
         "service": "SignBridge AI Backend",
-        "version": "2.0.0",
+        "version": "1.0.0",
         "event": "AI Impact Expo 2026 – Galgotias University",
         "model_loaded": model_service.is_loaded,
         "database_connected": db_ok,

@@ -78,30 +78,3 @@ export interface HistoryItem {
   created_at: string;
 }
 
-export interface CivicGrievanceData {
-  id?: number;
-  ticket_id: string;
-  raw_audio_transcript: string;
-  language_code: string;
-  citizen_name: string;
-  phone_number: string;
-  location_address: string;
-  department: string;
-  category: string;
-  urgency: 'Emergency' | 'High' | 'Medium' | 'Low' | string;
-  formal_description: string;
-  spoken_response: string;
-  status: string;
-  sla_hours: number;
-  created_at?: string;
-}
-
-export interface SampleScenario {
-  title: string;
-  lang: string;
-  lang_label: string;
-  transcript: string;
-  expected_dept: string;
-  urgency: string;
-}
-
