@@ -10,6 +10,22 @@
 
 ---
 
+## 🇮🇳 Round 2: Jan-Awaaz AI – Voice-First Prototype for India
+
+### 📌 Round 2 Challenge Brief
+- **Theme:** Public Infrastructure and Civic Services
+- **Goal:** One core flow that works end to end. Replace typing, tapping, and form-filling with natural voice.
+- **The Problem:** Over 70% of Indian citizens struggle to navigate complex government grievance portals (*Jansunwai*, *CM Helpline*, *Municipal Portals*, *Bijli Vibhaag*) due to multi-step dropdowns, ward codes, and language barriers.
+- **The Voice-First Solution (Jan-Awaaz AI):**
+  1. **Voice Input:** Citizen taps one button and speaks casually in **Hindi, Hinglish, or Indian English** (*"Bhaiya hamare Sector 62 Noida me bijli ka transformer phat gaya hai..."*).
+  2. **Streaming Transcription:** Browser Web Speech API streams speech in real time with audio waveform visualizers.
+  3. **Indic NLP Entity Extraction:** Backend extracts Complainant Name, Phone Number, Location/Ward, Responsible Department (*Electricity Board*, *Jal Board*, *MCD*, *PWD*), Category, Urgency level, and synthesizes a formal English description.
+  4. **Live Auto-Filling Form:** Fields illuminate and populate automatically without the user touching a keyboard.
+  5. **Spoken Voice Feedback (TTS):** Synthesizes a polite, official confirmation message in Hindi with the assigned Ticket ID and SLA.
+  6. **Official Digital Grievance Slip:** Generates a downloadable, printable acknowledgment slip with QR reference and tracking status.
+
+---
+
 ## 👥 Project Team
 
 | Member | Department / Role | Focus Area |
@@ -143,6 +159,20 @@ All 11 tests verify:
 cd frontend
 npm run build
 ```
+
+---
+
+## ☁️ Production Deployment (Render)
+
+This repository includes a multi-stage [`Dockerfile`](Dockerfile) and [`render.yaml`](render.yaml) Blueprint to deploy both the React frontend and FastAPI + ML backend as a single unified HTTPS service (HTTPS is required by browsers for webcam and microphone access).
+
+### Deploy via Render Blueprint
+1. Push this repository to GitHub.
+2. In the [Render Dashboard](https://dashboard.render.com/), choose **New + → Blueprint** and connect your repository.
+3. Render automatically provisions:
+   - **`signbridge-ai`** (`runtime: docker`, health check `/api/health`) using slim production dependencies ([`backend/requirements-prod.txt`](backend/requirements-prod.txt)).
+   - **`signbridge-db`** (Render PostgreSQL wired to `DATABASE_URL`; falls back to SQLite automatically if `DATABASE_URL` is unset).
+4. *(Optional)* Add `GEMINI_API_KEY` in the Render service's **Environment** settings to enable Gemini 2.5 Flash parsing for Jan-Awaaz (defaults to the built-in offline Indic NLP engine when empty).
 
 ---
 

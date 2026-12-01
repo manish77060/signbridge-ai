@@ -1,9 +1,9 @@
 import React from 'react';
-import { Camera, BookOpen, BarChart3, Info, Sparkles, Activity, Sun, Moon } from 'lucide-react';
+import { Camera, BookOpen, BarChart3, Info, Sparkles, Activity, Sun, Moon, Mic } from 'lucide-react';
 
 interface NavbarProps {
-  activeTab: 'translate' | 'learn' | 'analytics' | 'about';
-  setActiveTab: (tab: 'translate' | 'learn' | 'analytics' | 'about') => void;
+  activeTab: 'jan-awaaz' | 'translate' | 'learn' | 'analytics' | 'about';
+  setActiveTab: (tab: 'jan-awaaz' | 'translate' | 'learn' | 'analytics' | 'about') => void;
   backendHealthy: boolean;
   modelAccuracy: number;
   theme: 'light' | 'dark';
@@ -19,6 +19,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   toggleTheme,
 }) => {
   const navItems = [
+    { id: 'jan-awaaz', label: 'Jan-Awaaz (Voice R2)', icon: Mic, badge: 'Round 2' },
     { id: 'translate', label: 'Live Translator', icon: Camera },
     { id: 'learn', label: 'Learn ISL', icon: BookOpen },
     { id: 'analytics', label: 'Analytics & Model', icon: BarChart3 },
@@ -58,14 +59,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`flex items-center space-x-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                     isActive
-                      ? 'bg-teal-50 text-teal-700 border border-teal-200 shadow-xs dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30'
+                      ? item.id === 'jan-awaaz'
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-xs dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40'
+                        : 'bg-teal-50 text-teal-700 border border-teal-200 shadow-xs dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-500 dark:text-slate-400'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? (item.id === 'jan-awaaz' ? 'text-emerald-600 dark:text-emerald-400' : 'text-teal-600 dark:text-teal-400') : 'text-slate-500 dark:text-slate-400'}`} />
                   <span className="hidden md:inline">{item.label}</span>
+                  {'badge' in item && (
+                    <span className="hidden lg:inline text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-300 border border-amber-400/30">
+                      R2
+                    </span>
+                  )}
                 </button>
               );
             })}

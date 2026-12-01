@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { JanAwaazVoicePortal } from './pages/JanAwaazVoicePortal';
 import { LiveTranslator } from './pages/LiveTranslator';
 import { LearnISL } from './pages/LearnISL';
 import { Analytics } from './pages/Analytics';
@@ -8,7 +9,7 @@ import { About } from './pages/About';
 import { api } from './services/api';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<'translate' | 'learn' | 'analytics' | 'about'>('translate');
+  const [activeTab, setActiveTab] = useState<'jan-awaaz' | 'translate' | 'learn' | 'analytics' | 'about'>('jan-awaaz');
   const [backendHealthy, setBackendHealthy] = useState<boolean>(false);
   const [modelAccuracy, setModelAccuracy] = useState<number>(0.9754);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -61,6 +62,7 @@ export function App() {
       />
 
       <main className="flex-1">
+        {activeTab === 'jan-awaaz' && <JanAwaazVoicePortal />}
         {activeTab === 'translate' && <LiveTranslator />}
         {activeTab === 'learn' && <LearnISL />}
         {activeTab === 'analytics' && <Analytics />}

@@ -4,30 +4,35 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from backend.app.database import engine, Base
-from backend.app.routes import health, predict, vocabulary, analytics, history
+from backend.app.routes import health, predict, vocabulary, analytics, history, civic
 
-# Initialize SQLite database schema
+# Initialize database schema
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="SignBridge AI – Real-Time ISL Recognition System",
-    description="Real-Time Indian Sign Language (ISL) Recognition and Translation REST API for AI Impact Expo 2026, Galgotias University.",
-    version="1.0.0",
+    title="SignBridge AI & Jan-Awaaz – Voice-First & ISL Systems",
+    description="Real-Time Indian Sign Language & Voice-First Civic Grievance System for India.",
+    version="2.0.0",
     docs_url="/docs",
     redoc_url="/redoc"
 )
 
-# CORS Middleware for modern web frontend
+# CORS Middleware configured via CORS_ORIGINS env var
+cors_origins_raw = os.getenv("CORS_ORIGINS", "*").strip()
+allow_origins = [o.strip() for o in cors_origins_raw.split(",") if o.strip()] if cors_origins_raw else ["*"]
+allow_credentials = "*" not in allow_origins
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # Allows local React Vite dev server
-    allow_credentials=True,
+    allow_origins=allow_origins,
+    allow_credentials=allow_credentials,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # Include API Routers
 app.include_router(health.router, prefix="/api")
+app.include_router(civic.router, prefix="/api")
 app.include_router(predict.router, prefix="/api")
 app.include_router(vocabulary.router, prefix="/api")
 app.include_router(analytics.router, prefix="/api")
@@ -51,16 +56,25 @@ if os.path.exists(FRONTEND_DIST):
     assets_dir = os.path.join(FRONTEND_DIST, "assets")
     if os.path.exists(assets_dir):
         app.mount("/assets", StaticFiles(directory=assets_dir), name="static_assets")
-    
+
     from fastapi.responses import FileResponse
+
+    def _resolve_chart_path(filename: str) -> str:
+        dist_path = os.path.join(FRONTEND_DIST, filename)
+        if os.path.isfile(dist_path):
+            return dist_path
+        artifact_path = os.path.join(ARTIFACTS_DIR, filename)
+        if os.path.isfile(artifact_path):
+            return artifact_path
+        raise HTTPException(status_code=404, detail=f"{filename} not found")
 
     @app.get("/confusion_matrix.png")
     def serve_cm():
-        return FileResponse(os.path.join(FRONTEND_DIST, "confusion_matrix.png"))
+        return FileResponse(_resolve_chart_path("confusion_matrix.png"))
 
     @app.get("/class_performance.png")
     def serve_cp():
-        return FileResponse(os.path.join(FRONTEND_DIST, "class_performance.png"))
+        return FileResponse(_resolve_chart_path("class_performance.png"))
 
     @app.get("/")
     def serve_frontend_root():
@@ -83,13 +97,13 @@ if os.path.exists(FRONTEND_DIST):
             "health_check": "/api/health"
         }
 
-    # SPA catch-all fallback for client-side routes (/learn, /analytics, /about)
+    # SPA catch-all fallback for client-side routes
     @app.get("/{full_path:path}")
     def serve_spa(full_path: str):
-        if full_path.startswith("api/") or full_path == "docs" or full_path == "openapi.json":
+        if full_path == "api" or full_path.startswith("api/") or full_path in ("docs", "redoc", "openapi.json"):
             raise HTTPException(status_code=404, detail="Endpoint not found")
-        file_path = os.path.join(FRONTEND_DIST, full_path)
-        if os.path.exists(file_path) and os.path.isfile(file_path):
+        file_path = os.path.abspath(os.path.join(FRONTEND_DIST, full_path))
+        if file_path.startswith(FRONTEND_DIST + os.sep) and os.path.isfile(file_path):
             return FileResponse(file_path)
         return FileResponse(os.path.join(FRONTEND_DIST, "index.html"))
 else:
@@ -112,4 +126,7 @@ else:
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("backend.app.main:app", host="0.0.0.0", port=8000, reload=True)
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "8000"))
+    reload_enabled = os.getenv("UVICORN_RELOAD", "false").lower() == "true"
+    uvicorn.run("backend.app.main:app", host=host, port=port, reload=reload_enabled)
